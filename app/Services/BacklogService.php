@@ -27,4 +27,27 @@ class BacklogService
         $c = $this->counts($user);
         return BacklogMath::penalty($c['pending'], $c['overdue'], $calm, (int) Balance::get('backlog.cap', 10));
     }
+
+    /**
+     * Everything the browser needs to show the backlog: counts, the penalty, what it does to the next task,
+     * and which paper-pile picture (0 to 5) to draw on the desk.
+     */
+    public function summary(User $user, ?int $calm = null): array
+    {
+        $calm ??= (int) ($user->type?->base_calm ?? 0);
+        $c = $this->counts($user);
+        $penalty = BacklogMath::penalty($c['pending'], $c['overdue'], $calm, (int) Balance::get('backlog.cap', 10));
+
+        return [
+            'pending' => $c['pending'], 'overdue' => $c['overdue'], 'weight' => $c['pending'] + 2 * $c['overdue'],
+            'penalty' => $penalty,
+            'pile_stage' => $penalty === 0 ? 0 : min(5, (int) ceil($penalty / 2)),
+            'effects' => [
+                'extra_distractions' => intdiv($penalty, 2),
+                'focus_penalty' => (int) Balance::get('focus.backlog_cost', 2) * $penalty,
+                'roll_penalty' => intdiv($penalty, 2),
+                'extra_damage' => intdiv($penalty, 2),
+            ],
+        ];
+    }
 }

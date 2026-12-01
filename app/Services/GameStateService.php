@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cause;
+use App\Models\MemoryPair;
 use App\Models\ProcrastinatorType;
 use App\Models\Task;
 use App\Models\TaskSession;
@@ -11,8 +12,13 @@ use App\Models\User;
 /** Builds the JSON the browser needs to draw the room. */
 class GameStateService
 {
-    public function __construct(private StatsService $stats, private PlannerService $planner)
-    {
+    public function __construct(
+        private StatsService $stats,
+        private PlannerService $planner,
+        private BacklogService $backlog,
+        private CardService $cards,
+        private ProgressionService $progression
+    ) {
     }
 
     public function forGuest(): array
@@ -22,8 +28,10 @@ class GameStateService
 
     public function forUser(User $user): array
     {
+        $this->cards->ensureStarterCards($user);   // players made in Sprint 1 get their starter cards here
         $plan = $this->planner->today($user);
         $active = TaskSession::where('user_id', $user->id)->whereIn('state', ['prep', 'playing'])->latest('id')->first();
+        $hasType = (bool) $user->procrastinator_type_id;
 
         return [
             'auth' => true,
@@ -32,10 +40,13 @@ class GameStateService
                 'level' => (int) $user->level,
                 'xp' => (int) $user->xp,
                 'coins' => (int) $user->coins,
+                'skill_points' => (int) $user->skill_points,
                 'type_id' => $user->procrastinator_type_id,
                 'game_date' => $this->planner->gameDate($user)->toDateString(),
             ],
-            'stats' => $user->procrastinator_type_id ? $this->stats->compute($user) : null,
+            'progress' => $this->progression->info($user),
+            'stats' => $hasType ? $this->stats->compute($user) : null,
+            'backlog' => $hasType ? $this->backlog->summary($user) : null,
             'types' => ProcrastinatorType::orderBy('id')->get(['id', 'code', 'name', 'icon', 'base_focus', 'base_willpower', 'base_calm', 'base_drive', 'description']),
             'causes' => Cause::orderBy('id')->get(['id', 'code', 'name', 'icon', 'description']),
             'tasks' => Task::where('user_id', $user->id)->orderByDesc('id')->limit(60)->get()->map(fn ($t) => [
@@ -49,6 +60,12 @@ class GameStateService
                     'index' => $b->block_index, 'kind' => $b->kind, 'task_id' => $b->task_id, 'used' => (bool) $b->used,
                 ])->values(),
             ],
+            // Cards: hints are public, grades only when the player has learned them
+            'cards' => $hasType ? $this->cards->ownedForState($user) : [],
+            'hand_slots' => $this->cards->handSlots($user),
+            'knowledge' => $hasType ? $this->cards->knowledgeForState($user) : [],
+            'deck' => MemoryPair::where('owner_id', $user->id)->orderBy('id')->get(['id', 'text_a', 'text_b'])->values(),
+            'minigames' => config('game.available_minigames'),
             'active_session_id' => $active?->id,
         ];
     }

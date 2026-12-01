@@ -33,6 +33,9 @@
         <div id="desk"></div>
       </div>
 
+      {{-- The backlog: a pile of papers on the desk (the picture changes with the backlog penalty, 0 = hidden) --}}
+      <img id="pile" alt="" src="{{ asset('assets/room/pile_1.png') }}">
+
       <div id="spots"></div>
     </div>
   </div>
@@ -47,7 +50,10 @@
   <script src="{{ asset('js/text.js') }}"></script>
   <script src="{{ asset('js/util.js') }}"></script>
   <script src="{{ asset('js/beatclick.js') }}"></script>
+  <script src="{{ asset('js/focustuner.js') }}"></script>
+  <script src="{{ asset('js/memorymatch.js') }}"></script>
   <script src="{{ asset('js/effects.js') }}"></script>
+  <script src="{{ asset('js/cards.js') }}"></script>
   <script src="{{ asset('js/planner.js') }}"></script>
   <script src="{{ asset('js/session.js') }}"></script>
   <script src="{{ asset('js/room.js') }}"></script>

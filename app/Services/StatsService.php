@@ -26,7 +26,7 @@ class StatsService
         ];
         $penalty = $this->backlog->penalty($user, $base['calm']);
 
-        return self::calculate($base, (int) $user->level, $penalty, [
+        return self::calculate($base, max(1, (int) $user->level), $penalty, [
             'per_level' => (int) Balance::get('focus.per_level', 5),
             'backlog_cost' => (int) Balance::get('focus.backlog_cost', 2),
             'min' => (int) Balance::get('focus.min', 30),

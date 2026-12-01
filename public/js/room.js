@@ -38,20 +38,34 @@ PQ.room = (function () {
 
   function updateHud() {
     const s = R.state, T = PQ.T;
-    if (!s.auth || !s.stats) { hud.replaceChildren(); return; }
+    if (!s.auth || !s.stats) { hud.replaceChildren(); updatePile(); return; }
     const item = (path, key, value) => h('span', { class: 'hi', title: T.hudTip[key] || '' }, icon(path, 'ic-s'), h('span', { class: 'lbl' }, T.hud[key]), h('b', {}, value));
     hud.replaceChildren(
       h('span', { class: 'hi who' }, h('b', {}, String(s.user.name || '').slice(0, 12).toUpperCase()), h('span', { class: 'lbl' }, T.hud.level + ' ' + s.user.level)),
       item('stats/stat_focus.png', 'focus', s.stats.focus_max), item('stats/stat_willpower.png', 'willpower', s.stats.willpower),
       item('stats/stat_calm.png', 'calm', s.stats.calm), item('stats/stat_drive.png', 'drive', s.stats.drive),
-      item('ui/icon_pile.png', 'backlog', s.stats.backlog_penalty), item('ui/icon_xp.png', 'xp', s.user.xp),
+      item('ui/icon_pile.png', 'backlog', s.stats.backlog_penalty),
+      item('ui/icon_xp.png', 'xp', s.progress ? (s.progress.at_cap ? 'MAX' : s.progress.xp_in_level + '/' + s.progress.xp_needed) : s.user.xp),
       item('ui/icon_coin.png', 'coins', s.user.coins), item('ui/icon_calendar.png', 'date', s.user.game_date.slice(5)));
+    updatePile();
+  }
+
+  /** The backlog shows as a pile of papers on the desk: 0 (none) to 5 (a mountain). */
+  function updatePile() {
+    const pile = PQ.$('#pile'), stage = (R.state.auth && R.state.backlog) ? R.state.backlog.pile_stage : 0;
+    if (!pile) return;
+    pile.style.display = stage ? 'block' : 'none';
+    if (stage) {
+      pile.src = PQ.A('room/pile_' + stage + '.png');
+      pile.title = R.state.backlog.penalty ? PQ.T.planner.backlogEffects(R.state.backlog.effects) : '';
+    }
   }
 
   /* ------------------------------------------------------------------ hotspots */
   const SPOTS = [
     { key: 'laptop', x: 291, y: 318, icon: 'ui/hotspot_laptop.png', label: PQ.T.spot.planner, action: openPlanner },
     { key: 'bed', x: 700, y: 440, icon: 'ui/hotspot_bed.png', label: PQ.T.spot.bed, action: endDay },
+    { key: 'cards', x: 470, y: 458, icon: 'cards/hotspot_cards.png', label: PQ.T.spot.cards, action: openCards },
   ];
   SPOTS.forEach((s) => {
     spots.append(h('button', { class: 'spot', style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
@@ -72,6 +86,13 @@ PQ.room = (function () {
     setTimeout(() => PQ.planner.open(), 950);
   }
   R.leavePlanner = function () { PQ.planner.close(); R.showRoom(); };
+
+  function openCards() {
+    R.hideRoomUI(); R.mode = 'zoom';
+    go(470, 440, 2.4, 1.1);
+    setTimeout(() => PQ.cards.open(), 950);
+  }
+  R.leaveCards = function () { PQ.cards.close(); R.showRoom(); };
 
   async function endDay() {
     R.hideRoomUI(); R.mode = 'zoom';
