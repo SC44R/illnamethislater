@@ -39,6 +39,11 @@ class User extends Authenticatable
         return $this->hasMany(DayPlan::class);
     }
 
+    public function userCards(): HasMany
+    {
+        return $this->hasMany(UserCard::class);
+    }
+
     public function sessions(): HasMany
     {
         return $this->hasMany(TaskSession::class);

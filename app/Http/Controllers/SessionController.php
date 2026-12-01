@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CardsRequest;
 use App\Http\Requests\DismissRequest;
 use App\Http\Requests\RoundRequest;
 use App\Models\TaskSession;
+use App\Services\CardService;
 use App\Services\DiceService;
 use App\Services\DismissService;
 use App\Services\MinigameService;
@@ -20,7 +22,8 @@ class SessionController extends Controller
         private MinigameService $minigames,
         private DiceService $dice,
         private OutcomeService $outcomes,
-        private DismissService $dismissals
+        private DismissService $dismissals,
+        private CardService $cards
     ) {
     }
 
@@ -28,21 +31,42 @@ class SessionController extends Controller
     public function start(Request $request, int $index): JsonResponse
     {
         return $this->guard(function () use ($request, $index) {
-            $session = $this->minigames->startSession($request->user(), $index);
-            return ['session_id' => $session->id, 'preview' => $this->dice->preview($request->user())];
+            $user = $request->user();
+            $session = $this->minigames->startSession($user, $index);
+            return [
+                'session_id' => $session->id,
+                'minigame' => $session->minigame,
+                'cause_id' => $session->task->cause_id,
+                'preview' => $this->dice->preview($user, $session->task, []),
+                'hand' => $this->cards->handView($user, $session->task),
+                'max_play' => (int) \App\Support\Balance::get('card.max_play', 3),
+            ];
         });
     }
 
-    /** POST /sessions/{session}/roll : the server rolls the d20 and applies the outcome. */
-    public function roll(TaskSession $session): JsonResponse
+    /** POST /sessions/{session}/odds : the odds for the cards laid down so far (grades the player has not learned stay hidden). */
+    public function odds(CardsRequest $request, TaskSession $session): JsonResponse
     {
         Gate::authorize('play', $session);
 
-        return $this->guard(function () use ($session) {
+        return $this->guard(function () use ($request, $session) {
+            if ($session->state !== 'prep') {
+                throw new \App\Exceptions\GameRuleException('already_rolled');
+            }
+            return $this->dice->preview($request->user(), $session->task, $request->validated()['card_ids'] ?? []);
+        });
+    }
+
+    /** POST /sessions/{session}/roll : the server rolls the d20 (with the played cards) and applies the outcome. */
+    public function roll(CardsRequest $request, TaskSession $session): JsonResponse
+    {
+        Gate::authorize('play', $session);
+
+        return $this->guard(function () use ($request, $session) {
             if ($session->state !== 'prep' || $session->roll()->exists()) {
                 throw new \App\Exceptions\GameRuleException('already_rolled');
             }
-            $roll = $this->dice->roll($session);
+            $roll = $this->dice->roll($session, $request->validated()['card_ids'] ?? []);
             $outcome = $this->outcomes->apply($session, $roll);
 
             return [

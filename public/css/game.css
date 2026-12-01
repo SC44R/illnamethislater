@@ -330,3 +330,120 @@ b { font-weight: normal; }
   #cam { transition-duration: .01s !important; }
   .spot, .die, .pop, .popup .creature { animation: none !important; }
 }
+
+/* ================================================================ Sprint 2 ================================================================ */
+
+/* the backlog pile on the desk */
+#pile { position: absolute; left: 196px; top: 374px; width: 96px; display: none; image-rendering: pixelated; pointer-events: none; }
+
+/* ---------------------------------------------------------------- cards (dresser, dice scene, results) */
+.ctile { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 104px; text-align: center; }
+.ctile.clickable { cursor: pointer; }
+.cframe { position: relative; width: 96px; height: 128px; }
+.cframe img { position: absolute; image-rendering: pixelated; }
+.cframe .frame { left: 0; top: 0; width: 96px; height: 128px; }
+.cframe .art { left: 16px; top: 16px; width: 64px; height: 64px; }
+.cgem { position: absolute; left: 24px; top: 88px; } .cgem img, .cgem .gem { position: static; width: 40px; height: 40px; }
+.ccool { position: absolute; inset: 0; background: rgba(15, 11, 34, .82); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #c9c4ee; font-size: 9px; padding: 4px; }
+.ccool img { position: static; }
+.ctile .cname { font-size: 10px; line-height: 1.3; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+.ctile .cmeta { font-size: 8px; color: #b9b3d8; }
+.ctile.sel .cframe { outline: 4px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+.ctile.dim { opacity: .55; }
+.ctile.clickable:hover .cframe { transform: translateY(-3px); }
+.gem { width: 24px; height: 24px; image-rendering: pixelated; } .gem-s { width: 22px; height: 22px; }
+.gbadge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 2px solid #8a84a8; background: rgba(255, 255, 255, .07); font-size: 9px; }
+.gbadge.g-extremely { border-color: #2e7d5b; background: rgba(46, 125, 91, .35); } .gbadge.g-effective { border-color: #78c88c; }
+.gbadge.g-neutral { border-color: #ebd76e; } .gbadge.g-not_effective { border-color: #eb8c50; background: rgba(235, 140, 80, .2); }
+.gbadge.g-no_effect { border-color: #aaaab4; } .gbadge.g-unknown { border-style: dashed; }
+
+/* the dresser window */
+.dresser { width: min(96vw, 1040px); display: flex; flex-direction: column; gap: 10px; }
+.hand { display: flex; gap: 10px; flex-wrap: wrap; }
+.hslot { width: 124px; min-height: 190px; border: 3px dashed #6a5fa8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; }
+.hslot.filled { border-style: solid; border-color: var(--gold); }
+.allcards { display: flex; flex-direction: column; gap: 8px; }
+.cblock { display: flex; gap: 12px; align-items: flex-start; padding: 8px; border: 2px solid #4a4380; background: rgba(255, 255, 255, .04); }
+.cblock.inhand { border-color: var(--gold); }
+.ctext { display: flex; flex-direction: column; gap: 4px; flex: 1; font-size: 10px; line-height: 1.5; }
+.cflavor { color: var(--gold); } .cbranch { color: #b9b3d8; font-size: 9px; }
+.chint { font-size: 9px; line-height: 1.4; } .chint.good .lbl { color: #8ee0a8; } .chint.bad .lbl { color: #ee9a8a; }
+.chint.good { color: #cfe9d6; } .chint.bad { color: #f0cfc8; }
+.album { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
+.arow { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border-bottom: 1px solid #3a3470; min-width: 760px; }
+.aname { width: 150px; font-size: 10px; flex: 0 0 150px; }
+.agems { display: flex; gap: 4px; } .agem { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
+.acause { width: 26px; height: 26px; image-rendering: pixelated; }
+.deckform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.deckform .title-in { flex: 1; min-width: 180px; }
+.pairs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pair { display: inline-flex; align-items: center; gap: 6px; border: 2px solid #4a4380; padding: 4px 8px; font-size: 10px; }
+.btn.small { padding: 2px 6px; font-size: 8px; } .btn.dis { opacity: .5; cursor: not-allowed; }
+.tiny { font-size: 8px; }
+
+/* ---------------------------------------------------------------- the dice scene with cards */
+.roll { width: min(96vw, 900px); }
+.rollbar { display: flex; align-items: center; gap: 12px; }
+.whyrow { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 10px; }
+.why, .mgtag { display: inline-flex; align-items: center; gap: 6px; }
+.why .cause { width: 28px; height: 28px; image-rendering: pixelated; }
+.oddsbox { display: flex; flex-direction: column; gap: 6px; }
+.modchip { font-size: 8px; padding: 1px 5px; border: 1px solid #6a5fa8; margin-left: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 8px; }
+.leg { display: inline-flex; align-items: center; gap: 4px; } .leg i { width: 10px; height: 10px; display: inline-block; }
+.leg.slip i { background: #d86a6a; } .leg.hard i { background: #f0a460; } .leg.normal i { background: #f0dc7a; } .leg.easy i { background: #a8dda8; } .leg.flow i { background: #4cc0c0; }
+.tray { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.tray.locked { pointer-events: none; opacity: .8; }
+.trayitem { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 128px; }
+.trayitem .cm { font-size: 12px; color: var(--gold); }
+.trayitem .chint { text-align: center; }
+.revealbox { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.bandbox { align-items: center; }
+.bandinfo { display: flex; flex-direction: column; gap: 4px; text-align: left; font-size: 10px; }
+.bandname { font-size: 18px; } .bandname.flow { color: #6fe2e2; } .bandname.easy { color: #a8dda8; } .bandname.normal { color: #f0dc7a; } .bandname.hard { color: #f0a460; } .bandname.slip { color: #ee8a8a; }
+.rolltotal { color: #c9c4ee; } .bandtext { max-width: 420px; line-height: 1.5; color: #e8e4ff; }
+
+/* what the player learned */
+.learned { display: flex; flex-direction: column; gap: 4px; }
+.lrow { display: flex; align-items: center; gap: 10px; font-size: 10px; border-bottom: 1px solid #3a3470; padding: 3px 0; }
+.lname { flex: 1; } .lmod { min-width: 28px; text-align: right; } .lmod.plus { color: #8ee0a8; } .lmod.minus { color: #ee9a8a; }
+.newtag { color: var(--gold); font-size: 8px; border: 1px solid var(--gold); padding: 0 4px; }
+
+/* ---------------------------------------------------------------- results: XP bar and level up */
+.xpblock { width: 100%; } .learnbox { width: 100%; }
+.levelup { width: 100%; border: 3px solid var(--gold); background: rgba(255, 211, 107, .12); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: levelglow 1.4s ease-in-out infinite alternate; }
+.lutitle { font-size: 20px; color: var(--gold); }
+.unlocks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; font-size: 9px; } .unl { border: 1px solid #8ee0a8; padding: 1px 6px; color: #cfe9d6; }
+@keyframes levelglow { from { box-shadow: 0 0 0 0 rgba(255, 211, 107, .5); } to { box-shadow: 0 0 22px 4px rgba(255, 211, 107, .5); } }
+
+/* ---------------------------------------------------------------- minigame shell additions */
+.spacer { flex: 1; }
+.mgtag { font-size: 9px; color: #c9c4ee; border: 2px solid #6a5fa8; padding: 2px 6px; }
+.bandtag { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; } .bandtag.flow { color: #6fe2e2; } .bandtag.easy { color: #a8dda8; } .bandtag.hard { color: #f0a460; }
+.bc-area.focus_tuner, .bc-area.memory_match { height: auto; min-height: 330px; overflow: visible; }
+.bc-area.focus_tuner .bc-root, .bc-area.memory_match .bc-root { position: static; }
+
+/* Focus Tuner */
+.ft { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ft-stage { font-size: 11px; color: var(--gold); }
+.ft-dial { width: min(46vh, 300px); height: min(46vh, 300px); touch-action: none; cursor: grab; user-select: none; }
+.ft-msg { min-height: 14px; font-size: 12px; opacity: 0; } .ft-msg.show { opacity: 1; } .ft-msg.good { color: #8ee0a8; } .ft-msg.bad { color: #ee9a8a; }
+.ft-gauge { position: relative; display: flex; align-items: center; gap: 8px; width: min(90%, 420px); }
+.ft-gauge .bar { flex: 1; height: 16px; border: 2px solid #fff; background: #222; }
+.fill.sig { background: linear-gradient(90deg, #4a6cff, #6fe29a); } .fill.stam { background: #e8d06a; } .fill.stam.low { background: #d86a6a; }
+.ft-gtext { min-width: 52px; font-size: 10px; }
+
+/* Memory Match */
+.mm { display: flex; flex-direction: column; gap: 8px; }
+.mm-stats { display: flex; gap: 10px; align-items: center; font-size: 10px; }
+.mm-msg { margin-left: 12px; opacity: 0; } .mm-msg.show { opacity: 1; } .mm-msg.good { color: #8ee0a8; } .mm-msg.bad { color: #ee9a8a; }
+.mm-grid { position: relative; display: grid; gap: 8px; }
+.mm-card { position: relative; aspect-ratio: 4 / 3; border: 0; padding: 0; background: none; perspective: 600px; cursor: pointer; font-family: inherit; }
+.mm-back, .mm-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; transition: transform .35s; border: 3px solid var(--gold); }
+.mm-back { background: #3c2878; } .mm-back .mmb { width: 70%; max-height: 90%; image-rendering: pixelated; }
+.mm-face { background: #f3ecd8; color: #1d2233; transform: rotateY(180deg); font-size: 11px; line-height: 1.3; text-align: center; padding: 4px; } .mm-face.long { font-size: 8px; }
+.mm-card.up .mm-back, .mm-card.matched .mm-back { transform: rotateY(180deg); } .mm-card.up .mm-face, .mm-card.matched .mm-face { transform: rotateY(0); }
+.mm-card.matched .mm-face { background: #cfe9d6; border-color: #2e7d5b; animation: pop .3s; }
+.mm-lock { position: absolute; width: 22px; height: 22px; right: 4px; bottom: 4px; display: none; image-rendering: pixelated; }
+.mm-card.locked .mm-lock { display: block; } .mm-card.locked .mm-back { filter: brightness(.6); }
+.mm-card.unlocking { animation: shake .3s; } .mm-card.swapped { animation: pop .5s; }

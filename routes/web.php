@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CharacterController;
+use App\Http\Controllers\DeckController;
+use App\Http\Controllers\HandController;
 use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SessionController;
@@ -25,6 +27,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/planner/end-day', [PlannerController::class, 'endDay']);
 
     Route::post('/blocks/{index}/start', [SessionController::class, 'start'])->whereNumber('index');
+    Route::post('/hand', [HandController::class, 'update']);
+    Route::post('/deck/pairs', [DeckController::class, 'store']);
+    Route::delete('/deck/pairs/{id}', [DeckController::class, 'destroy'])->whereNumber('id');
+    Route::post('/sessions/{session}/odds', [SessionController::class, 'odds']);
     Route::post('/sessions/{session}/roll', [SessionController::class, 'roll']);
     Route::post('/sessions/{session}/round', [SessionController::class, 'round']);
     Route::post('/sessions/{session}/dismiss', [SessionController::class, 'dismiss']);
@@ -34,6 +40,13 @@ Route::middleware('auth')->group(function () {
 // Developer helpers (local only): set the level to try higher distraction tiers, or reset the day.
 if (app()->isLocal()) {
     Route::middleware('auth')->group(function () {
+        // Gives you every card (so you can try all of them without waiting for loot in Sprint 3).
+        Route::get('/dev/cards', function () {
+            foreach (\App\Models\Card::all() as $card) {
+                \App\Models\UserCard::firstOrCreate(['user_id' => auth()->id(), 'card_id' => $card->id], ['level' => 1]);
+            }
+            return redirect('/');
+        });
         Route::get('/dev/level/{n}', function (int $n) {
             auth()->user()->forceFill(['level' => max(1, min(10, $n))])->save();
             return redirect('/');

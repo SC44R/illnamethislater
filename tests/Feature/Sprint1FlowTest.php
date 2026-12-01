@@ -26,6 +26,7 @@ class Sprint1FlowTest extends TestCase
         $this->seed();
         $this->user = User::create(['name' => 'Tester', 'email' => 'tester@example.com', 'password' => 'secret123']);
         $this->user->forceFill(['game_date' => '2026-01-10'])->save();
+        $this->user->refresh();   // load the column defaults (level 1, xp 0 ...)
     }
 
     private function makeTask(array $override = []): Task
@@ -133,7 +134,7 @@ class Sprint1FlowTest extends TestCase
         $session->refresh();
         $this->assertSame('cleared', $session->state);
         $this->assertSame('done', $task->refresh()->status);
-        $this->assertSame(20, $this->user->refresh()->xp);    // flat XP for a small task
+        $this->assertSame(26, $this->user->refresh()->xp);    // small task: 20 x difficulty 1.0 x 3 stars 1.3
     }
 
     public function test_a_round_after_the_session_ended_is_rejected(): void

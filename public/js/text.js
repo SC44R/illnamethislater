@@ -17,13 +17,13 @@ PQ.T = {
   },
 
   /* the room */
-  spot: { planner: 'PLANNER', bed: 'END DAY' },
+  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS' },
   sleeping: 'SLEEPING...',
   hud: { focus: 'FOCUS', willpower: 'WILL', calm: 'CALM', drive: 'DRIVE', backlog: 'BACKLOG', xp: 'XP', coins: 'COINS', date: 'DATE', level: 'LV' },
   hudTip: {
     focus: 'Focus: your health bar during a task. At 0 you lose the task.',
     willpower: 'Willpower', calm: 'Calm', drive: 'Drive: adds to your dice roll.',
-    backlog: 'Backlog: unfinished tasks. Makes dice rolls worse.', xp: 'Experience points', coins: 'Coins', date: 'Game date',
+    backlog: 'Backlog: unfinished tasks. Makes dice rolls worse and adds distractions.', xp: 'Experience points: fill the bar to level up.', coins: 'Coins', date: 'Game date',
   },
   endDay: { pending: (n) => n + (n === 1 ? ' TASK' : ' TASKS') + ' MOVED TO BACKLOG', overdue: (n) => n + ' OVERDUE', newDay: (d) => 'NEW DAY ' + d },
   recovered: 'UNFINISHED TASK CLOSED',
@@ -42,11 +42,14 @@ PQ.T = {
     noFree: 'No free tasks. Add one below.',
     tasks: 'ALL TASKS', noTasks: 'No tasks yet. Press NEW TASK.', newTask: 'NEW TASK',
     due: 'DUE', size: 'SIZE', difficulty: 'DIFFICULTY',
+    backlogNone: 'No backlog. Nice work!',
+    backlogEffects: (e) => 'Backlog hurts your next task: ' + e.extra_distractions + ' more distractions, ' + e.focus_penalty + ' less Focus, roll -' + e.roll_penalty + '. Finish a task to shrink it.',
   },
   form: {
     heading: 'NEW TASK', title: 'What do you need to do?', type: 'TYPE', size: 'SIZE', difficulty: 'HOW HARD', due: 'DUE DATE',
     cause: 'WHY DO YOU PUT IT OFF?', save: 'SAVE TASK', cancel: 'CANCEL',
     needTitle: 'ADD A TITLE', needCause: 'PICK A REASON', needDate: 'PICK A DUE DATE', saved: 'TASK SAVED',
+    game: 'GAME', gameAuto: 'AUTO (BY TYPE)',
   },
   taskType: { practice: 'PRACTICE', deep: 'DEEP WORK', memorize: 'MEMORIZE' },
   size: { small: 'SMALL', medium: 'MEDIUM', large: 'LARGE' },
@@ -56,6 +59,12 @@ PQ.T = {
   /* dice scene */
   dice: {
     title: 'FATE ROLL', tapToRoll: 'TAP THE DIE TO ROLL', bonus: 'BONUS', roll: 'ROLL', total: 'TOTAL', odds: 'YOUR ODDS', back: 'BACK', rolling: 'ROLLING...',
+    playCards: 'PLAY CARDS (OPTIONAL)',
+    cardsHint: (n) => 'Pick up to ' + n + ' cards to improve your odds. "?" means you have not tested that card on this kind of task yet. A played card rests for 2 rolls.',
+    noCards: 'You have no cards in your hand. Open CARDS in the room to choose some.',
+    cause: 'WHY YOU PUT IT OFF', learned: 'WHAT YOU LEARNED',
+    reveal: (g) => g,
+    newGrade: 'NEW!', game: 'GAME',
   },
   mod: { drive: 'DRIVE', cards: 'CARDS', gear: 'GEAR', buff: 'BUFF', pity: 'LUCKY BREAK', backlog: 'BACKLOG', iou: 'IOU' },
   band: { slip: 'SLIP', hard: 'HARD', normal: 'NORMAL', easy: 'EASY', flow: 'FLOW' },
@@ -72,6 +81,11 @@ PQ.T = {
     quit: 'QUIT', focus: 'FOCUS', combo: 'COMBO', progress: 'PROGRESS',
     how: 'Press SPACE or click when the marker is in the GREEN zone. Gold = PERFECT. Red = trap!',
     perfect: 'PERFECT!', good: 'GOOD', miss: 'MISS',
+    howTuner: 'Turn the dial (mouse drag or arrow keys) to find the hidden signal. Keep the needle in the signal until the ring fills. Hold SPACE to steady your hand, it uses stamina.',
+    howMemory: 'Flip two cards at a time and find the matching pairs. Wrong tries lower your stars.',
+    stage: (a, b) => 'STAGE ' + a + '/' + b, signal: 'SIGNAL', cold: 'COLD', warm: 'WARM', hot: 'HOT', stamina: 'STEADY', lockIn: 'LOCK-IN',
+    tunedIn: 'TUNED IN!', slipped: 'HAND SLIPPED!', needRelease: 'RELEASE SPACE',
+    pairs: 'PAIRS', tries: 'TRIES', match: 'MATCH!', noMatch: 'NO MATCH', lockedCard: 'LOCKED. CLICK AGAIN',
   },
   popup: {
     alert: 'DISTRACTION!',
@@ -85,6 +99,16 @@ PQ.T = {
     URGE: 'URGE! Your next hit must be PERFECT.',
     SPACE: 'CLUTTER! Junk covers the track.',
   },
+  effectBy: {
+    focus_tuner: {
+      PHONE: 'PHONE BUZZ! Your needle shakes twice as much.', SOCIAL: 'CHAT PING! Your needle shakes twice as much.',
+      SCREEN: 'SCREEN TRAP! Tap it 3 times to close.', URGE: 'URGE! The next stage needs a longer hold.', SPACE: 'CLUTTER! Junk hides the signal meter.',
+    },
+    memory_match: {
+      PHONE: 'PHONE BUZZ! Two cards swapped places.', SOCIAL: 'CHAT PING! Two cards swapped places.',
+      SCREEN: 'SCREEN TRAP! Tap it 3 times to close.', URGE: 'URGE! Two cards are locked.', SPACE: 'CLUTTER! Junk covers some cards.',
+    },
+  },
   tapToClose: 'TAP TO CLOSE',
 
   /* results */
@@ -95,6 +119,13 @@ PQ.T = {
     flowText: 'The task is cancelled for you. Half XP, no stars.',
     slipText: 'No game this time. The task stays in your backlog.',
     xp: 'XP', coins: 'COINS', stars: 'STARS', band: 'ROLL', cont: 'CONTINUE',
+    level: 'LEVEL', nextLevel: (a, b) => a + ' / ' + b + ' XP TO NEXT LEVEL', maxLevel: 'MAX LEVEL',
+    levelUp: 'LEVEL UP!', levelUpText: (n) => 'You reached level ' + n + '!', skillPoint: (n) => '+' + n + ' SKILL ' + (n === 1 ? 'POINT' : 'POINTS'),
+    unlocked: 'UNLOCKED', learned: 'WHAT YOUR CARDS TAUGHT YOU',
+  },
+  unlock: {
+    hand_slots: (v) => 'HAND SLOTS: ' + v + ' CARDS', gear_slot: (v) => 'GEAR SLOT: ' + String(v).toUpperCase(),
+    den_slot: (v) => 'DEN SLOTS: ' + v, area: (v) => 'PLACE: ' + String(v).replace('_', ' ').toUpperCase(),
   },
 
   /* messages: server error codes -> words (see GameRuleException and the controllers) */
@@ -111,12 +142,33 @@ PQ.T = {
     task_already_in_a_block: 'TASK IS ALREADY IN A BLOCK',
     task_not_available: 'TASK NOT AVAILABLE',
     type_already_chosen: 'TYPE ALREADY CHOSEN',
+    too_many_cards: 'TOO MANY CARDS', card_not_in_hand: 'THAT CARD IS NOT IN YOUR HAND', card_cooling_down: 'THAT CARD IS RESTING',
+    card_not_owned: 'YOU DO NOT HAVE THAT CARD', duplicate_card: 'THE SAME CARD TWICE', hand_full: 'YOUR HAND IS FULL', deck_full: 'YOUR PAIR LIST IS FULL',
+    text_a: 'ENTER BOTH SIDES', text_b: 'ENTER TWO DIFFERENT SIDES',
     name: 'ENTER A NAME',
     email: 'ENTER A VALID EMAIL',
     emailTaken: 'EMAIL ALREADY USED',
     password: 'PASSWORD: 6+ LETTERS',
     generic: 'SOMETHING WENT WRONG',
     network: 'NO CONNECTION',
+  },
+
+  /* Sprint 2: cards, grades, minigames */
+  grade: { 'Extremely Effective': 'GREAT FIT', 'Effective': 'GOOD FIT', 'Neutral': 'OKAY', 'Not effective': 'POOR FIT', 'No effect': 'NO EFFECT' },
+  gradeKey: { 'Extremely Effective': 'extremely', 'Effective': 'effective', 'Neutral': 'neutral', 'Not effective': 'not_effective', 'No effect': 'no_effect' },
+  rarity: { common: 'COMMON', uncommon: 'UNCOMMON', rare: 'RARE' },
+  branch: { Starting: 'STARTING', Sustaining: 'SUSTAINING', Recovering: 'RECOVERING', Starter: 'STARTER' },
+  minigame: { beat_click: 'BEAT CLICK', focus_tuner: 'FOCUS TUNER', memory_match: 'MEMORY MATCH' },
+  cards: {
+    title: 'CARDS', back: 'BACK', hand: 'YOUR HAND', slots: (a, b) => a + ' / ' + b + ' SLOTS',
+    handHint: 'Cards in your hand can be played before a dice roll. Each card is a real technique. Play one to learn how well it fits a task.',
+    all: 'ALL YOUR CARDS', inHand: 'IN HAND', add: 'ADD TO HAND', remove: 'REMOVE', full: 'HAND IS FULL', handSaved: 'HAND SAVED',
+    cooling: (n) => 'RESTING ' + n + (n === 1 ? ' ROLL' : ' ROLLS'), ready: 'READY', level: 'LV',
+    shines: 'SHINES AGAINST', falters: 'FALTERS AGAINST',
+    album: 'WHAT YOU LEARNED', albumHint: 'A card shows its real grade for a reason only after you play it on a task with that reason.',
+    unknown: 'NOT TESTED YET', noCards: 'No cards yet.',
+    deck: 'MY MEMORY PAIRS', deckHint: 'Add your own pairs, for example a word and its meaning. Memory Match uses your pairs first.',
+    sideA: 'Side A (a word)', sideB: 'Side B (its match)', addPair: 'ADD PAIR', noPairs: 'No pairs yet.', pairAdded: 'PAIR ADDED', remove2: 'DELETE',
   },
 };
 

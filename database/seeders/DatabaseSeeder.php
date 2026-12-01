@@ -14,6 +14,9 @@ class DatabaseSeeder extends Seeder
             DistractionSeeder::class,
             DiceBandSeeder::class,
             MinigameConfigSeeder::class,
+            CardSeeder::class,
+            UnlockSeeder::class,
+            MemoryPairSeeder::class,
             BalanceConfigSeeder::class,
         ]);
     }

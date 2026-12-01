@@ -8,5 +8,5 @@ class FateRoll extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['modifiers' => 'array'];
+    protected $casts = ['modifiers' => 'array', 'cards' => 'array'];
 }

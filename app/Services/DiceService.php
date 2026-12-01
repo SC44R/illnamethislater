@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Task;
 use App\Models\TaskSession;
 use App\Models\User;
 use App\Support\Balance;
@@ -13,11 +14,11 @@ use App\Support\SeededRandom;
  *
  *   total = d20 + cards (cap +8) + floor(Drive / 3) + gear luck + buffs + pity - floor(backlog / 2) - IOU
  *
- * Cards, gear luck, buffs and the IOU are zero until the sprints that add them.
+ * Cards come from CardService. Gear luck, buffs and the IOU arrive in later sprints (they are zero for now).
  */
 class DiceService
 {
-    public function __construct(private StatsService $stats)
+    public function __construct(private StatsService $stats, private CardService $cards)
     {
     }
 
@@ -47,20 +48,32 @@ class DiceService
         ];
     }
 
-    /** Odds shown before the roll. */
-    public function preview(User $user): array
+    /**
+     * Odds shown before the roll. Cards the player has not tested yet count as an average (+1), and
+     * the answer never contains a grade the player has not learned.
+     */
+    public function preview(User $user, ?Task $task = null, array $cardIds = []): array
     {
-        $mods = $this->modifiers($user, $this->stats->compute($user));
+        $evaluated = ($task && $cardIds) ? $this->cards->evaluate($user, $task, $cardIds) : [];
+        $shownTotal = array_sum(array_column($evaluated, 'shown_modifier'));
+
+        $mods = $this->modifiers($user, $this->stats->compute($user), $shownTotal);
         $total = array_sum(array_column($mods, 'value'));
 
-        return ['modifiers' => $mods, 'total_modifier' => $total, 'odds' => FateDice::odds($total, $this->thresholds())];
+        return [
+            'modifiers' => $mods, 'total_modifier' => $total, 'odds' => FateDice::odds($total, $this->thresholds()),
+            'cards' => $this->cards->publicView($evaluated),
+        ];
     }
 
     /** Rolls the d20 from the session seed, so the roll can be replayed and the browser cannot choose it. */
-    public function roll(TaskSession $session): array
+    public function roll(TaskSession $session, array $cardIds = []): array
     {
         $user = $session->user;
-        $mods = $this->modifiers($user, $this->stats->compute($user));
+        $evaluated = $cardIds ? $this->cards->evaluate($user, $session->task, $cardIds) : [];
+        $trueTotal = array_sum(array_column($evaluated, 'true_modifier'));      // the real effect, with hidden grades
+
+        $mods = $this->modifiers($user, $this->stats->compute($user), $trueTotal);
         $modTotal = array_sum(array_column($mods, 'value'));
 
         $rng = new SeededRandom(((int) $session->seed) ^ 0x0D20D20);
@@ -84,6 +97,9 @@ class DiceService
             }
         }
 
-        return ['d20' => $d20, 'modifiers' => $mods, 'modifier_total' => $modTotal, 'total' => $total, 'band' => $band, 'notes' => $notes];
+        return [
+            'd20' => $d20, 'modifiers' => $mods, 'modifier_total' => $modTotal, 'total' => $total, 'band' => $band,
+            'notes' => $notes, 'cards_eval' => $evaluated,
+        ];
     }
 }
