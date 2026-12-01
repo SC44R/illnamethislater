@@ -13,6 +13,7 @@ class TaskSession extends Model
 
     protected $casts = [
         'config' => 'array',
+        'reward_info' => 'array',
         'game_date' => 'date',
         'bonus_ready' => 'boolean',
         'started_at' => 'datetime',

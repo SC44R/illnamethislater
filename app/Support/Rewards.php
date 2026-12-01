@@ -19,4 +19,14 @@ class Rewards
     {
         return (int) round($xp / 2);
     }
+
+    /**
+     * XP of a cleared task:  base XP x difficulty multiplier (1.0 / 1.2 / 1.5) x star multiplier (1.0 / 1.15 / 1.3).
+     */
+    public static function xp(int $base, int $difficulty, int $stars, array $c): int
+    {
+        $diff = [1 => 1.0, 2 => $c['diff2'], 3 => $c['diff3']][max(1, min(3, $difficulty))];
+        $star = [0 => 1.0, 1 => 1.0, 2 => $c['star2'], 3 => $c['star3']][max(0, min(3, $stars))];
+        return (int) round($base * $diff * $star);
+    }
 }
