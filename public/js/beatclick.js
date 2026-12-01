@@ -7,6 +7,7 @@
  */
 PQ.BeatClick = class {
   constructor(root, cfg, callbacks) {
+    this.kind = 'beat_click';
     this.cfg = cfg;
     this.cb = callbacks;          // { onRound(result), onFrame() }
     this.t = 0;                   // active time in seconds
@@ -118,4 +119,14 @@ PQ.BeatClick = class {
     if (e.type === 'shrink') this.effects.shrinkRounds = Math.max(this.effects.shrinkRounds, e.rounds);
     if (e.type === 'needPerfect') this.effects.needPerfectRounds = Math.max(this.effects.needPerfectRounds, e.rounds);
   }
+
+  /** Lingering effects from failed distractions (see effects.js). */
+  effect(code) {
+    if (code === 'PHONE' || code === 'SOCIAL') this.addEffect({ type: 'shrink', rounds: 3 });          // the green zone shrinks
+    if (code === 'URGE') this.addEffect({ type: 'needPerfect', rounds: 1 });                          // the next hit must be PERFECT
+    if (code === 'SPACE') PQ.effects.clutter(this.track, 8000);                                       // junk covers the track
+  }
+
+  /** Beat Click only counts what the server confirms, so no smooth estimate. */
+  progressEstimate() { return 0; }
 };

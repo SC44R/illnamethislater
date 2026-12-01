@@ -8,6 +8,8 @@ use App\Models\TimeBlock;
 use App\Models\User;
 use App\Support\Balance;
 use App\Support\BeatClickRules;
+use App\Support\FocusTunerRules;
+use App\Support\MemoryMatchRules;
 use App\Support\Rewards;
 use Illuminate\Support\Facades\DB;
 
@@ -49,40 +51,58 @@ class MinigameService
         ]);
     }
 
-    /** One Beat Click result from the browser: PERFECT, GOOD or MISS. */
+    /**
+     * One result from the browser. Each minigame has its own words:
+     *  Beat Click: PERFECT, GOOD, MISS.  Focus Tuner: STAGE.  Memory Match: MATCH, MISMATCH.
+     */
     public function applyRound(TaskSession $session, string $result): array
     {
         if ($session->state !== 'playing') {
             throw new GameRuleException('session_not_playing');
         }
         $result = strtoupper($result);
-        if (!in_array($result, ['PERFECT', 'GOOD', 'MISS'], true)) {
+        $allowed = [
+            'beat_click' => ['PERFECT', 'GOOD', 'MISS'],
+            'focus_tuner' => ['STAGE'],
+            'memory_match' => ['MATCH', 'MISMATCH'],
+        ][$session->minigame] ?? [];
+        if (!in_array($result, $allowed, true)) {
             throw new GameRuleException('bad_result');
         }
 
-        $rules = [
-            'perfect' => (int) Balance::get('beat_click.perfect', 10),
-            'good' => (int) Balance::get('beat_click.good', 6),
-            'combo_bonus' => (int) Balance::get('beat_click.combo_bonus', 2),
-            'max_extra_rounds' => (int) Balance::get('beat_click.max_extra_rounds', 3),
-            'points_per_round' => (int) Balance::get('beat_click.points_per_round', 10),
-        ];
-        $new = BeatClickRules::applyRound([
+        $state = [
             'points' => $session->points, 'target' => $session->target_points,
             'combo' => $session->combo, 'extra' => $session->extra_rounds, 'bonus' => $session->bonus_ready,
-        ], $result, $rules);
+        ];
+
+        if ($session->minigame === 'focus_tuner') {
+            $state = FocusTunerRules::applyRound($state, $result, ['stage_points' => (int) Balance::get('focus_tuner.stage_points', 10)]);
+            $cleared = FocusTunerRules::isCleared($state);
+        } elseif ($session->minigame === 'memory_match') {
+            $state = MemoryMatchRules::applyRound($state, $result, ['pair_points' => (int) Balance::get('memory.pair_points', 10)]);
+            $cleared = MemoryMatchRules::isCleared($state);
+        } else {
+            $state = BeatClickRules::applyRound($state, $result, [
+                'perfect' => (int) Balance::get('beat_click.perfect', 10),
+                'good' => (int) Balance::get('beat_click.good', 6),
+                'combo_bonus' => (int) Balance::get('beat_click.combo_bonus', 2),
+                'max_extra_rounds' => (int) Balance::get('beat_click.max_extra_rounds', 3),
+                'points_per_round' => (int) Balance::get('beat_click.points_per_round', 10),
+            ]);
+            $cleared = BeatClickRules::isCleared($state);
+        }
 
         $session->update([
-            'points' => $new['points'], 'target_points' => $new['target'], 'combo' => $new['combo'],
-            'extra_rounds' => $new['extra'], 'bonus_ready' => $new['bonus'],
+            'points' => $state['points'], 'target_points' => $state['target'], 'combo' => $state['combo'],
+            'extra_rounds' => $state['extra'], 'bonus_ready' => $state['bonus'],
         ]);
 
-        return BeatClickRules::isCleared($new) ? $this->finish($session, 'cleared') : $this->summary($session);
+        return $cleared ? $this->finish($session, 'cleared') : $this->summary($session);
     }
 
     /**
      * Finishes a session as "cleared" or "failed".
-     * Sprint 1 pays a flat XP by task size (the full XP system comes in Sprint 2).
+     * XP = base XP x difficulty multiplier x star multiplier (see Rewards::xp and ProgressionService for levels).
      * A failed session pays 25% effort XP, unless the player quit ($effort = false).
      */
     public function finish(TaskSession $session, string $state, bool $effort = true): array
@@ -94,7 +114,18 @@ class MinigameService
             if ($state === 'cleared') {
                 $stars = Rewards::stars($session->focus_current, $session->focus_max,
                     (float) Balance::get('reward.star3', 0.7), (float) Balance::get('reward.star2', 0.4));
-                $xp = $base;
+                if ($session->minigame === 'memory_match') {
+                    // Memory Match also has a flip budget: too many wrong tries lowers the stars.
+                    $pairPoints = max(1, (int) Balance::get('memory.pair_points', 10));
+                    $pairs = intdiv((int) $session->target_points, $pairPoints);
+                    $tries = intdiv((int) $session->points, $pairPoints) + (int) $session->extra_rounds;
+                    $stars = min($stars, MemoryMatchRules::flipStars($tries, $pairs,
+                        (int) Balance::get('memory.budget_3_stars', 2), (int) Balance::get('memory.budget_2_stars', 3)));
+                }
+                $xp = Rewards::xp($base, (int) $task->difficulty, $stars, [
+                    'diff2' => (float) Balance::get('xp.diff2', 1.2), 'diff3' => (float) Balance::get('xp.diff3', 1.5),
+                    'star2' => (float) Balance::get('xp.star2', 1.15), 'star3' => (float) Balance::get('xp.star3', 1.3),
+                ]);
                 $coins = Rewards::coins($xp);
                 $task->update(['status' => 'done', 'completed_at' => now()]);
             } else {
@@ -106,12 +137,12 @@ class MinigameService
                 }
             }
 
+            $info = $this->rewards->grant($session->user, $xp, $coins);
             $session->update([
                 'state' => $state, 'stars' => $stars, 'xp_awarded' => $xp, 'coins_awarded' => $coins,
-                'outcome_code' => $state, 'ended_at' => now(),
+                'outcome_code' => $state, 'ended_at' => now(), 'reward_info' => $info,
             ]);
             $session->block?->update(['used' => true]);
-            $this->rewards->grant($session->user, $xp, $coins);
 
             return $this->summary($session->refresh());
         });
@@ -149,6 +180,9 @@ class MinigameService
                 'coins' => (int) $session->coins_awarded,
                 'focus_left' => (int) $session->focus_current,
                 'focus_max' => (int) $session->focus_max,
+                'minigame' => $session->minigame,
+                'xp_info' => $session->reward_info,
+                'learned' => $session->roll?->cards ?? [],
             ];
         }
         return $out;

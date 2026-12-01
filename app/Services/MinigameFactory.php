@@ -2,12 +2,18 @@
 
 namespace App\Services;
 
+use App\Models\MemoryPair;
 use App\Models\MinigameConfig;
 use App\Models\TaskSession;
 use App\Support\Balance;
+use App\Support\FocusTunerRules;
+use App\Support\MemoryMatchRules;
 use App\Support\SeededRandom;
 
-/** Builds the minigame configuration of a session from its seed, the task and the roll band. */
+/**
+ * Builds the minigame configuration of a session from its seed, the task and the roll band.
+ * The same seed always gives the same layout (so a bug can be replayed). The browser never makes its own random numbers.
+ */
 class MinigameFactory
 {
     public function __construct(private StatsService $stats, private DistractionScheduler $scheduler)
@@ -26,42 +32,41 @@ class MinigameFactory
 
         $params = MinigameConfig::where('minigame', $session->minigame)->where('difficulty', $difficulty)->firstOrFail()->params;
 
-        $rounds = (int) Balance::get("size.{$task->size}.rounds");
-        $pointsPerRound = (int) Balance::get('beat_click.points_per_round', 10);
-        $extra = (int) Balance::get('beat_click.max_extra_rounds', 3);
-
         $focusMax = max(1, $stats['focus_max'] + (int) Balance::get("band.$band.focus", 0));
         $startCost = max(2, (int) Balance::get("size.{$task->size}.start_cost") - $stats['drive']);
         $focusNow = max(1, $focusMax - $startCost);
 
+        // The part that is different for each minigame
+        [$target, $specific] = match ($session->minigame) {
+            'focus_tuner' => $this->focusTuner($session, $task->size, $params),
+            'memory_match' => $this->memoryMatch($session, $task->size, $params),
+            default => $this->beatClick($session, $task->size, $params),
+        };
+
         $session->update([
-            'band' => $band,
-            'difficulty' => $difficulty,
-            'state' => 'playing',
-            'focus_max' => $focusMax,
-            'focus_current' => $focusNow,
-            'target_points' => $rounds * $pointsPerRound,
-            'started_at' => now(),
+            'band' => $band, 'difficulty' => $difficulty, 'state' => 'playing', 'focus_max' => $focusMax,
+            'focus_current' => $focusNow, 'target_points' => $target, 'started_at' => now(),
         ]);
 
         $config = [
-            'sessionId' => $session->id,
-            'minigame' => $session->minigame,
-            'seed' => (int) $session->seed,
-            'band' => $band,
-            'difficulty' => $difficulty,
-            'rounds' => $rounds,
-            'target_points' => $rounds * $pointsPerRound,
-            'params' => $params,
-            'layout' => $this->beatClickLayout($session->seed, $rounds + $extra, $params),
-            'focus_max' => $focusMax,
-            'focus_current' => $focusNow,
-            'start_cost' => $startCost,
-        ];
+            'sessionId' => $session->id, 'minigame' => $session->minigame, 'seed' => (int) $session->seed,
+            'band' => $band, 'difficulty' => $difficulty, 'target_points' => $target, 'params' => $params,
+            'focus_max' => $focusMax, 'focus_current' => $focusNow, 'start_cost' => $startCost,
+        ] + $specific;
         $config['distractions'] = $this->scheduler->build($session->refresh(), $stats);
 
         $session->update(['config' => $config]);
         return $config;
+    }
+
+    /* ---------------------------------------------------------------- Beat Click */
+    private function beatClick(TaskSession $session, string $size, array $params): array
+    {
+        $rounds = (int) Balance::get("size.$size.rounds");
+        $extra = (int) Balance::get('beat_click.max_extra_rounds', 3);
+        $target = $rounds * (int) Balance::get('beat_click.points_per_round', 10);
+
+        return [$target, ['rounds' => $rounds, 'layout' => $this->beatClickLayout($session->seed, $rounds + $extra, $params)]];
     }
 
     /** One entry per round: where the green zone sits (and a fake red zone on difficulty 3). */
@@ -85,5 +90,51 @@ class MinigameFactory
             $layout[] = ['center' => $center, 'fake' => $fake];
         }
         return $layout;
+    }
+
+    /* ---------------------------------------------------------------- Focus Tuner */
+    private function focusTuner(TaskSession $session, string $size, array $params): array
+    {
+        $stages = (int) Balance::get("size.$size.stages");
+        $target = $stages * (int) Balance::get('focus_tuner.stage_points', 10);
+        $rng = new SeededRandom(((int) $session->seed) ^ 0x070FACE5);
+
+        return [$target, [
+            'stages' => FocusTunerRules::stages($stages, $params, $rng),
+            'steady_drain' => (float) Balance::get('focus_tuner.steady_drain', 35),
+            'steady_regen' => (float) Balance::get('focus_tuner.steady_regen', 20),
+            'miss_decay' => (float) Balance::get('focus_tuner.miss_decay', 0.5),
+        ]];
+    }
+
+    /* ---------------------------------------------------------------- Memory Match */
+    private function memoryMatch(TaskSession $session, string $size, array $params): array
+    {
+        $pairCount = (int) Balance::get("size.$size.pairs");
+        $cols = (int) Balance::get("size.$size.cols");
+        $target = $pairCount * (int) Balance::get('memory.pair_points', 10);
+        $rng = new SeededRandom(((int) $session->seed) ^ 0x3E30C0DE);
+
+        // The player's own pairs come first, then built-in pairs fill the rest.
+        $custom = $this->shuffle(MemoryPair::where('owner_id', $session->user_id)->orderBy('id')->get()->all(), $rng);
+        $builtIn = $this->shuffle(MemoryPair::whereNull('owner_id')->orderBy('id')->get()->all(), $rng);
+        $chosen = array_slice(array_merge($custom, $builtIn), 0, $pairCount);
+        $pairs = array_map(fn ($p) => [$p->text_a, $p->text_b], $chosen);
+
+        $layout = MemoryMatchRules::layout($pairs, (int) ($params['locked'] ?? 0), $rng);
+
+        return [$target, [
+            'pairs' => count($pairs), 'cols' => $cols, 'cards' => $layout['cards'], 'locked' => $layout['locked'],
+            'custom_used' => min(count($custom), $pairCount),
+        ]];
+    }
+
+    private function shuffle(array $items, SeededRandom $rng): array
+    {
+        for ($i = count($items) - 1; $i > 0; $i--) {
+            $j = $rng->int(0, $i);
+            [$items[$i], $items[$j]] = [$items[$j], $items[$i]];
+        }
+        return $items;
     }
 }

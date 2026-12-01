@@ -20,6 +20,7 @@ class StoreTaskRequest extends FormRequest
             'difficulty' => ['required', 'integer', 'between:1,3'],
             'due_date' => ['required', 'date'],
             'cause_id' => ['required', 'integer', 'exists:causes,id'],
+            'minigame' => ['nullable', 'in:beat_click,focus_tuner,memory_match'],
         ];
     }
 }

@@ -24,7 +24,7 @@ PQ.planner = (function () {
   function newDraft() {
     const d = new Date(S().user.game_date + 'T00:00:00');
     d.setDate(d.getDate() + 2);
-    return { title: '', type: 'practice', size: 'small', difficulty: 1, due_date: d.toISOString().slice(0, 10), cause_id: null };
+    return { title: '', type: 'practice', size: 'small', difficulty: 1, due_date: d.toISOString().slice(0, 10), cause_id: null, minigame: null };
   }
 
   function render() {
@@ -39,6 +39,7 @@ PQ.planner = (function () {
           h('span', { class: 'pile', title: PQ.T.hudTip.backlog }, icon('ui/icon_pile.png', 'ic-s'), h('span', { class: 'lbl' }, P.backlog), h('b', {}, st.stats ? st.stats.backlog_penalty : 0)))
       ),
       PQ.say('hint', P.hint),
+      st.backlog && st.backlog.penalty > 0 ? PQ.say('hint warn', P.backlogEffects(st.backlog.effects)) : PQ.say('hint good', P.backlogNone),
       h('div', { class: 'blocks' }, st.plan.blocks.map(blockCard)),
       picking ? picker() : null,
       h('div', { class: 'inbox' },
@@ -66,6 +67,7 @@ PQ.planner = (function () {
         t.status === 'pending' || t.status === 'overdue' ? icon('ui/icon_warn.png', 'mark') : null),
       h('div', { class: 'chip-meta' },
         h('span', { class: 'meta' }, T().taskType[t.type]),
+        h('span', { class: 'meta game' }, T().minigame[t.minigame] || ''),
         h('span', { class: 'meta' }, PQ.pips(sizeN), ' ', T().size[t.size]),
         h('span', { class: 'meta' }, PQ.stars(t.difficulty), ' ', T().diff[t.difficulty]),
         h('span', { class: 'meta due' }, P.due + ' ' + t.due_date.slice(5)),
@@ -137,6 +139,9 @@ PQ.planner = (function () {
       h('div', { class: 'frow' }, h('span', { class: 'flabel' }, F.difficulty),
         h('div', { class: 'row' }, [1, 2, 3].map((n) =>
           choice('', draft.difficulty === n, set('difficulty', n), PQ.stars(n), h('span', { class: 'lbl' }, T().diff[n]))))),
+      h('div', { class: 'frow' }, h('span', { class: 'flabel' }, F.game),
+        h('div', { class: 'row' }, [null].concat(st.minigames || ['beat_click']).map((m) =>
+          choice('', draft.minigame === m, set('minigame', m), h('span', { class: 'lbl' }, m ? T().minigame[m] : F.gameAuto))))),
       h('div', { class: 'frow' }, h('span', { class: 'flabel' }, F.due),
         h('input', { type: 'date', class: 'date-in', 'aria-label': F.due, value: draft.due_date, oninput: (e) => { draft.due_date = e.target.value; } })),
       h('div', { class: 'flabel' }, F.cause),

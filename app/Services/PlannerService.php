@@ -22,7 +22,10 @@ class PlannerService
     /** Today's plan (in game days). It is created with 4 blocks the first time it is needed. */
     public function today(User $user): DayPlan
     {
-        $plan = DayPlan::firstOrCreate(['user_id' => $user->id, 'game_date' => $this->gameDate($user)->toDateString()]);
+        $date = $this->gameDate($user)->toDateString();
+        // whereDate works on every database (SQLite stores dates as "Y-m-d 00:00:00", MySQL as "Y-m-d")
+        $plan = DayPlan::where('user_id', $user->id)->whereDate('game_date', $date)->first()
+            ?? DayPlan::create(['user_id' => $user->id, 'game_date' => $date]);
         if ($plan->blocks()->count() === 0) {
             foreach ([1 => 'task', 2 => 'free', 3 => 'task', 4 => 'free'] as $index => $kind) {
                 TimeBlock::create(['day_plan_id' => $plan->id, 'block_index' => $index, 'kind' => $kind]);
@@ -39,6 +42,13 @@ class PlannerService
         return in_array($wanted, $available, true) ? $wanted : $available[0];
     }
 
+    /** The player's own choice if it exists and is built, otherwise the suggestion for the task type. */
+    public function chooseMinigame(string $taskType, ?string $wanted): string
+    {
+        $available = config('game.available_minigames', ['beat_click']);
+        return ($wanted && in_array($wanted, $available, true)) ? $wanted : $this->suggestMinigame($taskType);
+    }
+
     public function createTask(User $user, array $data): Task
     {
         $overdue = Carbon::parse($data['due_date'])->startOfDay()->lt($this->gameDate($user));
@@ -52,7 +62,7 @@ class PlannerService
             'due_date' => $data['due_date'],
             'cause_id' => $data['cause_id'],
             'status' => $overdue ? 'overdue' : 'open',
-            'minigame' => $this->suggestMinigame($data['type']),
+            'minigame' => $this->chooseMinigame($data['type'], $data['minigame'] ?? null),
         ]);
     }
 
