@@ -197,7 +197,7 @@ class CardService
             'id' => $uc->id, 'card_id' => $uc->card_id, 'code' => $uc->card->code, 'name' => $uc->card->name, 'technique' => $uc->card->technique,
             'rarity' => $uc->card->rarity, 'branch' => $uc->card->branch, 'flavor' => $uc->card->flavor,
             'hint_strong' => $uc->card->hint_strong, 'hint_weak' => $uc->card->hint_weak, 'icon' => $uc->card->icon,
-            'level' => (int) $uc->level, 'in_hand' => (bool) $uc->in_hand, 'slot' => $uc->slot_index,
+            'level' => (int) $uc->level, 'shards' => (int) $uc->shards, 'in_hand' => (bool) $uc->in_hand, 'slot' => $uc->slot_index,
             'cooldown_left' => max(0, (int) $uc->cooldown_until - $nextRoll + 1),
         ])->all();
     }
