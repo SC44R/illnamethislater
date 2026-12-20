@@ -16,7 +16,7 @@ use App\Support\SeededRandom;
  */
 class MinigameFactory
 {
-    public function __construct(private StatsService $stats, private DistractionScheduler $scheduler)
+    public function __construct(private StatsService $stats, private DistractionScheduler $scheduler, private GearService $gear)
     {
     }
 
@@ -43,15 +43,20 @@ class MinigameFactory
             default => $this->beatClick($session, $task->size, $params),
         };
 
+        // Tools from equipped gear: the Eraser has charges, the Planner is passive
+        $tools = $this->gear->toolCodes($session->user);
+        $charges = in_array('tool_eraser', $tools, true) ? ['eraser' => (int) Balance::get('tools.eraser_charges', 1)] : [];
+
         $session->update([
             'band' => $band, 'difficulty' => $difficulty, 'state' => 'playing', 'focus_max' => $focusMax,
-            'focus_current' => $focusNow, 'target_points' => $target, 'started_at' => now(),
+            'focus_current' => $focusNow, 'target_points' => $target, 'started_at' => now(), 'tool_charges' => $charges ?: null,
         ]);
 
         $config = [
             'sessionId' => $session->id, 'minigame' => $session->minigame, 'seed' => (int) $session->seed,
             'band' => $band, 'difficulty' => $difficulty, 'target_points' => $target, 'params' => $params,
             'focus_max' => $focusMax, 'focus_current' => $focusNow, 'start_cost' => $startCost,
+            'tools' => ['eraser' => $charges['eraser'] ?? 0, 'planner' => in_array('tool_planner', $tools, true)],
         ] + $specific;
         $config['distractions'] = $this->scheduler->build($session->refresh(), $stats);
 

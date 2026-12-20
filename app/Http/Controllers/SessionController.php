@@ -11,6 +11,7 @@ use App\Services\DiceService;
 use App\Services\DismissService;
 use App\Services\MinigameService;
 use App\Services\OutcomeService;
+use App\Services\ToolService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,7 +24,8 @@ class SessionController extends Controller
         private DiceService $dice,
         private OutcomeService $outcomes,
         private DismissService $dismissals,
-        private CardService $cards
+        private CardService $cards,
+        private ToolService $tools
     ) {
     }
 
@@ -91,6 +93,15 @@ class SessionController extends Controller
         $d = $request->validated();
 
         return $this->guard(fn () => $this->dismissals->resolve($session, (int) $d['event_id'], (bool) $d['success'], (int) $d['elapsed_ms']));
+    }
+
+    /** POST /sessions/{session}/tool : use a gear tool (the Eraser). */
+    public function tool(Request $request, TaskSession $session): JsonResponse
+    {
+        Gate::authorize('play', $session);
+        $tool = $request->validate(['tool' => ['required', 'in:eraser']])['tool'];
+
+        return $this->guard(fn () => $this->tools->use($session, $tool));
     }
 
     /** POST /sessions/{session}/abandon : quit a session. */

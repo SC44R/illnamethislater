@@ -14,7 +14,7 @@ use App\Support\SeededRandom;
  *
  *   total = d20 + cards (cap +8) + floor(Drive / 3) + gear luck + buffs + pity - floor(backlog / 2) - IOU
  *
- * Cards come from CardService. Gear luck, buffs and the IOU arrive in later sprints (they are zero for now).
+ * Cards come from CardService and gear luck from GearService (through the stats). Buffs and the IOU arrive in Sprint 4.
  */
 class DiceService
 {
@@ -40,7 +40,7 @@ class DiceService
         return [
             ['code' => 'drive', 'value' => intdiv($stats['drive'], 3)],
             ['code' => 'cards', 'value' => FateDice::capCards($cardModifier, (int) Balance::get('dice.card_cap', 8))],
-            ['code' => 'gear', 'value' => 0],
+            ['code' => 'gear', 'value' => (int) ($stats['luck'] ?? 0)],
             ['code' => 'buff', 'value' => 0],
             ['code' => 'pity', 'value' => $pity],
             ['code' => 'backlog', 'value' => -intdiv($stats['backlog_penalty'], 2)],
