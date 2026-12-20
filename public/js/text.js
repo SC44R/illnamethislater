@@ -17,7 +17,7 @@ PQ.T = {
   },
 
   /* the room */
-  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS' },
+  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS', bestiary: 'BESTIARY', explore: 'GO EXPLORING', shop: 'SHOP AND WORKSHOP' },
   sleeping: 'SLEEPING...',
   hud: { focus: 'FOCUS', willpower: 'WILL', calm: 'CALM', drive: 'DRIVE', backlog: 'BACKLOG', xp: 'XP', coins: 'COINS', date: 'DATE', level: 'LV' },
   hudTip: {
@@ -88,6 +88,7 @@ PQ.T = {
     pairs: 'PAIRS', tries: 'TRIES', match: 'MATCH!', noMatch: 'NO MATCH', lockedCard: 'LOCKED. CLICK AGAIN',
   },
   popup: {
+    forgiven: 'FORGIVEN! Your Library set covered that slip.', newEntry: (n) => 'NEW BESTIARY ENTRY: ' + n,
     alert: 'DISTRACTION!',
     tap: 'TAP IT!', hold: 'HOLD IT DOWN!', swipe: 'SWIPE SIDEWAYS!', triple_tap: 'TAP 3 TIMES!',
     nice: 'NICE! DISMISSED', fail: 'TOO SLOW!', damage: (n) => '-' + n + ' FOCUS', step: (a, b) => a + '/' + b,
@@ -142,6 +143,11 @@ PQ.T = {
     task_already_in_a_block: 'TASK IS ALREADY IN A BLOCK',
     task_not_available: 'TASK NOT AVAILABLE',
     type_already_chosen: 'TYPE ALREADY CHOSEN',
+    bad_area: 'UNKNOWN PLACE', area_locked: 'THAT PLACE IS STILL LOCKED', no_free_block: 'NO FREE TIME LEFT TODAY', no_items: 'NOTHING TO FIND HERE',
+    gear_not_owned: 'YOU DO NOT HAVE THAT GEAR', slot_locked: 'THAT SLOT IS STILL LOCKED', not_enough_copies: 'YOU NEED 3 COPIES',
+    max_upgrade: 'ALREADY AT MAX UPGRADE', not_enough_coins: 'NOT ENOUGH COINS', not_enough_extras: 'NOT ENOUGH SPARE COPIES',
+    cannot_fuse_rare: 'RARE CANNOT BE FUSED', not_enough_shards: 'NOT ENOUGH SHARDS', not_in_stock: 'NOT IN THE SHOP TODAY',
+    already_bought: 'ALREADY BOUGHT', no_tool_charges: 'NO TOOL USES LEFT', nothing_to_undo: 'NOTHING TO UNDO YET',
     too_many_cards: 'TOO MANY CARDS', card_not_in_hand: 'THAT CARD IS NOT IN YOUR HAND', card_cooling_down: 'THAT CARD IS RESTING',
     card_not_owned: 'YOU DO NOT HAVE THAT CARD', duplicate_card: 'THE SAME CARD TWICE', hand_full: 'YOUR HAND IS FULL', deck_full: 'YOUR PAIR LIST IS FULL',
     text_a: 'ENTER BOTH SIDES', text_b: 'ENTER TWO DIFFERENT SIDES',
@@ -169,6 +175,42 @@ PQ.T = {
     unknown: 'NOT TESTED YET', noCards: 'No cards yet.',
     deck: 'MY MEMORY PAIRS', deckHint: 'Add your own pairs, for example a word and its meaning. Memory Match uses your pairs first.',
     sideA: 'Side A (a word)', sideB: 'Side B (its match)', addPair: 'ADD PAIR', noPairs: 'No pairs yet.', pairAdded: 'PAIR ADDED', remove2: 'DELETE',
+  },
+  /* Sprint 3: Bestiary, exploring, gear, shop, workshop */
+  kind: { card: 'CARD', gear: 'GEAR', den: 'DEN ITEM' },
+  lucky: {
+    flow: 'LUCKY BREAK: tasks get cancelled and friends help out sometimes, but luck is not a plan. Start early next time.',
+    slip: 'BAD DAY: one bad roll does not make you a bad student. Try again, and play a card to improve your odds.',
+  },
+  tool: { eraser: 'ERASER', eraserHint: 'Undo your last Focus loss', restored: (n) => 'RESTORED ' + n + ' FOCUS', next: (n) => 'NEXT DISTRACTION: ' + n, left: (n) => n + ' LEFT' },
+  bestiary: {
+    title: 'DISTRACTION BESTIARY', collected: (a, b) => a + ' / ' + b + ' BEATEN',
+    hint: 'Beat a kind of distraction for the first time to unlock its entry and a real-life tip. If you only meet it, it stays a shadow.',
+    unknown: '???', seen: 'SEEN, NOT BEATEN YET', beaten: 'BEATEN', met: (n) => 'MET ' + n + ' TIMES', tip: 'REAL-LIFE TIP', tier: 'TIER', tag: 'TYPE',
+  },
+  explore: {
+    title: 'FREE TIME: GO EXPLORING', hint: 'A free-time block lets you explore one place. You find 1 or 2 things: cards, gear or den items.',
+    free: (n) => n + (n === 1 ? ' FREE BLOCK LEFT TODAY' : ' FREE BLOCKS LEFT TODAY'), none: 'No free blocks left today. In the planner, switch a block to FREE, or end the day for new blocks.',
+    pity: (a, b) => 'LUCK METER: ' + a + ' / ' + b + '. At ' + b + ' without a rare find, your next find is a RARE.',
+    go: 'EXPLORE', locked: (n) => 'UNLOCKS AT LEVEL ' + n, found: 'YOU FOUND', dup: 'DUPLICATE', copy: 'NEW', back: 'BACK',
+    area: { library: 'LIBRARY', cafe: 'CAFE', park: 'PARK' },
+    areaHint: { library: 'Mostly gear.', cafe: 'Mostly den items.', park: 'Mostly cards.' },
+  },
+  gear: {
+    title: 'GEAR', hint: 'Gear gives bonuses to your stats and your dice rolls. One piece per slot. Matching pieces make a set.',
+    slot: { desk: 'DESK', headphones: 'HEADPHONES', bag: 'BAG', watch: 'WATCH' }, lockedSlot: 'LOCKED', empty: 'EMPTY',
+    equip: 'EQUIP', unequip: 'TAKE OFF', copies: (n) => 'x' + n, upgrade: (n) => '+' + n, none: 'No gear yet. Explore, shop or craft.',
+    set: (name, n) => name + ': ' + n + ' PIECES', equipped: 'EQUIPPED',
+  },
+  shop: {
+    title: 'SHOP', hint: 'The shop has 6 things each day. Coins come from finishing tasks.', price: 'COINS', buy: 'BUY', bought: 'BOUGHT', coins: 'YOUR COINS',
+    sold: 'SOLD', youGot: 'YOU BOUGHT',
+  },
+  workshop: {
+    title: 'WORKSHOP', hint: 'Make use of spare copies so nothing is wasted.',
+    upgrade: (n) => 'UPGRADE: ' + n + ' COPIES, +1 LEVEL', upgraded: 'UPGRADED!', max: 'MAX',
+    fuse: (r, n, c) => 'FUSE ' + n + ' SPARE ' + r.toUpperCase() + ' GEAR + ' + c + ' COINS', fused: 'FUSED! YOU GOT', spare: (n) => 'SPARE COPIES: ' + n,
+    shards: (n) => 'TURN ' + n + ' SHARDS INTO 1 SKILL POINT', shardsHave: (n) => 'SHARDS: ' + n, skillPoint: 'SKILL POINT GAINED',
   },
 };
 

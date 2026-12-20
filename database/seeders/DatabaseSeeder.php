@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             CardSeeder::class,
             UnlockSeeder::class,
             MemoryPairSeeder::class,
+            GearSeeder::class,
             BalanceConfigSeeder::class,
         ]);
     }

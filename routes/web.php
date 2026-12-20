@@ -3,6 +3,10 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\ExploreController;
+use App\Http\Controllers\GearController;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\WorkshopController;
 use App\Http\Controllers\HandController;
 use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\RoomController;
@@ -30,6 +34,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/hand', [HandController::class, 'update']);
     Route::post('/deck/pairs', [DeckController::class, 'store']);
     Route::delete('/deck/pairs/{id}', [DeckController::class, 'destroy'])->whereNumber('id');
+    Route::post('/explore', [ExploreController::class, 'store']);
+    Route::post('/gear/equip', [GearController::class, 'equip']);
+    Route::post('/gear/unequip', [GearController::class, 'unequip']);
+    Route::post('/workshop/upgrade', [WorkshopController::class, 'upgrade']);
+    Route::post('/workshop/fuse', [WorkshopController::class, 'fuse']);
+    Route::post('/workshop/shards', [WorkshopController::class, 'shards']);
+    Route::post('/shop/buy', [ShopController::class, 'buy']);
+    Route::post('/sessions/{session}/tool', [SessionController::class, 'tool']);
     Route::post('/sessions/{session}/odds', [SessionController::class, 'odds']);
     Route::post('/sessions/{session}/roll', [SessionController::class, 'roll']);
     Route::post('/sessions/{session}/round', [SessionController::class, 'round']);
@@ -44,6 +56,17 @@ if (app()->isLocal()) {
         Route::get('/dev/cards', function () {
             foreach (\App\Models\Card::all() as $card) {
                 \App\Models\UserCard::firstOrCreate(['user_id' => auth()->id(), 'card_id' => $card->id], ['level' => 1]);
+            }
+            return redirect('/');
+        });
+        // Gives you coins and one of every gear item (so you can try the shop, workshop and gear without waiting for loot).
+        Route::get('/dev/coins/{n}', function (int $n) {
+            auth()->user()->forceFill(['coins' => max(0, $n)])->save();
+            return redirect('/');
+        });
+        Route::get('/dev/gear', function () {
+            foreach (\App\Models\GearItem::all() as $gear) {
+                \App\Models\UserGear::firstOrCreate(['user_id' => auth()->id(), 'gear_id' => $gear->id]);
             }
             return redirect('/');
         });

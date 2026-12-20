@@ -9,7 +9,7 @@ use App\Support\Balance;
 /** Handles the player's reaction to a distraction pop-up. */
 class DismissService
 {
-    public function __construct(private MinigameService $minigames)
+    public function __construct(private MinigameService $minigames, private BestiaryService $bestiary, private StatsService $stats)
     {
     }
 
@@ -34,7 +34,18 @@ class DismissService
 
         if ($success) {
             $event->update(['result' => 'dismissed', 'resolved_at' => now()]);
-            return ['result' => 'dismissed', 'damage' => 0, 'effect' => null, 'session' => $this->minigames->summary($session)];
+            // the first time you beat a kind of distraction, its Bestiary entry unlocks
+            $entry = $this->bestiary->record($session->user, $event->distraction, true);
+            return ['result' => 'dismissed', 'damage' => 0, 'effect' => null, 'bestiary' => $entry, 'session' => $this->minigames->summary($session)];
+        }
+
+        $this->bestiary->record($session->user, $event->distraction, false);   // you met it, so it is at least Seen
+
+        // The Library set (4 pieces) forgives the first failed dismissal of each task: no Focus lost, no lingering effect.
+        if ($this->stats->compute($session->user)['forgive'] && !$session->forgiven) {
+            $event->update(['result' => 'failed', 'focus_lost' => 0, 'resolved_at' => now()]);
+            $session->update(['forgiven' => true]);
+            return ['result' => 'forgiven', 'damage' => 0, 'effect' => null, 'bestiary' => null, 'session' => $this->minigames->summary($session)];
         }
 
         // Failed or timed out: Focus drops and the minigame gets a lingering effect.
@@ -48,6 +59,7 @@ class DismissService
             'result' => 'failed',
             'damage' => (int) $event->damage,
             'effect' => $event->distraction->lingering_effect_code,
+            'bestiary' => null,
             'session' => $summary,
         ];
     }

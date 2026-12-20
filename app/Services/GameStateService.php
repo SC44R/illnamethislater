@@ -7,6 +7,7 @@ use App\Models\MemoryPair;
 use App\Models\ProcrastinatorType;
 use App\Models\Task;
 use App\Models\TaskSession;
+use App\Models\UserDenItem;
 use App\Models\User;
 
 /** Builds the JSON the browser needs to draw the room. */
@@ -17,7 +18,11 @@ class GameStateService
         private PlannerService $planner,
         private BacklogService $backlog,
         private CardService $cards,
-        private ProgressionService $progression
+        private ProgressionService $progression,
+        private GearService $gear,
+        private BestiaryService $bestiary,
+        private LootService $loot,
+        private ShopService $shop
     ) {
     }
 
@@ -32,6 +37,7 @@ class GameStateService
         $plan = $this->planner->today($user);
         $active = TaskSession::where('user_id', $user->id)->whereIn('state', ['prep', 'playing'])->latest('id')->first();
         $hasType = (bool) $user->procrastinator_type_id;
+        $stats = $hasType ? $this->stats->compute($user) : null;
 
         return [
             'auth' => true,
@@ -45,8 +51,8 @@ class GameStateService
                 'game_date' => $this->planner->gameDate($user)->toDateString(),
             ],
             'progress' => $this->progression->info($user),
-            'stats' => $hasType ? $this->stats->compute($user) : null,
-            'backlog' => $hasType ? $this->backlog->summary($user) : null,
+            'stats' => $stats,
+            'backlog' => $hasType ? $this->backlog->summary($user, $stats['calm']) : null,
             'types' => ProcrastinatorType::orderBy('id')->get(['id', 'code', 'name', 'icon', 'base_focus', 'base_willpower', 'base_calm', 'base_drive', 'description']),
             'causes' => Cause::orderBy('id')->get(['id', 'code', 'name', 'icon', 'description']),
             'tasks' => Task::where('user_id', $user->id)->orderByDesc('id')->limit(60)->get()->map(fn ($t) => [
@@ -66,6 +72,24 @@ class GameStateService
             'knowledge' => $hasType ? $this->cards->knowledgeForState($user) : [],
             'deck' => MemoryPair::where('owner_id', $user->id)->orderBy('id')->get(['id', 'text_a', 'text_b'])->values(),
             'minigames' => config('game.available_minigames'),
+            // Sprint 3: gear, den items, Bestiary, exploring, the shop and the workshop
+            'gear' => $this->gear->state($user),
+            'den' => UserDenItem::with('den')->where('user_id', $user->id)->get()->map(fn ($u) => [
+                'name' => $u->den->name, 'rarity' => $u->den->rarity, 'icon' => 'den/' . $u->den->icon, 'copies' => (int) $u->copies, 'description' => $u->den->description,
+            ])->values(),
+            'bestiary' => $this->bestiary->entries($user),
+            'areas' => $this->loot->areas($user),
+            'explore' => [
+                'pity' => (int) $user->pity_counter, 'pity_after' => (int) \App\Support\Balance::get('loot.pity_after', 12),
+                'free_blocks' => $this->loot->freeBlocksLeft($user),
+            ],
+            'shop' => $this->shop->view($user),
+            'craft' => [
+                'upgrade_copies' => (int) \App\Support\Balance::get('craft.upgrade_copies', 3), 'upgrade_max' => (int) \App\Support\Balance::get('craft.upgrade_max', 3),
+                'fuse_count' => (int) \App\Support\Balance::get('craft.fuse_count', 3),
+                'fuse_cost' => ['common' => (int) \App\Support\Balance::get('craft.fuse_cost.common', 20), 'uncommon' => (int) \App\Support\Balance::get('craft.fuse_cost.uncommon', 60)],
+                'shards_per_point' => (int) \App\Support\Balance::get('craft.shards_per_point', 5),
+            ],
             'active_session_id' => $active?->id,
         ];
     }

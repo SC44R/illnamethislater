@@ -134,7 +134,8 @@ class Sprint1FlowTest extends TestCase
         $session->refresh();
         $this->assertSame('cleared', $session->state);
         $this->assertSame('done', $task->refresh()->status);
-        $this->assertSame(26, $this->user->refresh()->xp);    // small task: 20 x difficulty 1.0 x 3 stars 1.3
+        // this session's XP (a Slip in an earlier try of this test would add effort XP to the player's total)
+        $this->assertSame(26, (int) $session->refresh()->xp_awarded);    // small task: 20 x difficulty 1.0 x 3 stars 1.3
     }
 
     public function test_a_round_after_the_session_ended_is_rejected(): void

@@ -14,6 +14,8 @@ class TaskSession extends Model
     protected $casts = [
         'config' => 'array',
         'reward_info' => 'array',
+        'tool_charges' => 'array',
+        'forgiven' => 'boolean',
         'game_date' => 'date',
         'bonus_ready' => 'boolean',
         'started_at' => 'datetime',

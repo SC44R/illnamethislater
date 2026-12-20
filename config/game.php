@@ -41,5 +41,16 @@ return [
     'card' => ['max_play' => 3, 'cooldown' => 2, 'unknown_mod' => 1, 'level3_bonus' => 1, 'level5_bonus' => 1],
     'xp' => ['curve_base' => 60, 'curve_step' => 40, 'level_cap' => 10, 'diff2' => 1.2, 'diff3' => 1.5, 'star2' => 1.15, 'star3' => 1.3],
     'focus_tuner' => ['stage_points' => 10, 'steady_drain' => 35, 'steady_regen' => 20, 'miss_decay' => 0.5],
+    // ---- Sprint 3 ----
+    'loot' => ['rarity' => ['common' => 70, 'uncommon' => 25, 'rare' => 5], 'pity_after' => 12, 'min_items' => 1, 'max_items' => 2],
+    'areas' => [   // level that unlocks the area, and how often each kind of loot comes from it
+        'library' => ['level' => 1, 'weights' => ['gear' => 60, 'card' => 30, 'den' => 10]],
+        'cafe'    => ['level' => 3, 'weights' => ['den' => 60, 'card' => 30, 'gear' => 10]],
+        'park'    => ['level' => 5, 'weights' => ['card' => 70, 'gear' => 15, 'den' => 15]],
+    ],
+    'shop' => ['items' => 6, 'price' => ['common' => 30, 'uncommon' => 80, 'rare' => 200]],
+    'craft' => ['upgrade_copies' => 3, 'upgrade_max' => 3, 'fuse_count' => 3, 'fuse_cost' => ['common' => 20, 'uncommon' => 60], 'shards_per_point' => 5],
+    'bestiary' => ['first_beat_xp' => 5],
+    'tools' => ['eraser_charges' => 1],
     'memory' => ['pair_points' => 10, 'budget_3_stars' => 2, 'budget_2_stars' => 3, 'max_custom_pairs' => 40],
 ];

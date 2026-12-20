@@ -69,17 +69,17 @@ class DistractionScheduler
                 'at_progress' => $position,
                 'prompt' => $d->prompt,
                 'prompt_count' => $d->prompt_count,
-                'window_ms' => DistractionPlanner::window(
+                'window_ms' => ($stats['window_ms'] ?? 0) + DistractionPlanner::window(
                     (int) Balance::get("tier.{$d->tier}.window"),
                     $stats['calm'],
                     (int) Balance::get('distraction.calm_ms', 200),
                     (int) Balance::get('distraction.calm_cap_ms', 2000)
                 ),
-                'damage' => DistractionPlanner::damage(
+                'damage' => max(1, DistractionPlanner::damage(
                     (int) Balance::get("tier.{$d->tier}.damage"),
                     $stats['backlog_penalty'],
                     $stats['willpower']
-                ),
+                ) - ($d->tag === 'SPACE' ? ($stats['space_damage_reduction'] ?? 0) : 0)),
             ]);
             $events[] = [
                 'id' => $event->id,
