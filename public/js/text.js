@@ -114,6 +114,7 @@ PQ.T = {
 
   /* results */
   result: {
+    lessonTitle: 'REAL-LIFE LESSON',
     cleared: 'TASK CLEARED!', failed: 'TASK FAILED', flow: 'IN THE FLOW!', slip: 'YOU SLIPPED',
     clearedText: 'Great work! Your task is done.',
     failedText: 'You ran out of Focus. The task goes to your backlog.',
@@ -177,6 +178,7 @@ PQ.T = {
     sideA: 'Side A (a word)', sideB: 'Side B (its match)', addPair: 'ADD PAIR', noPairs: 'No pairs yet.', pairAdded: 'PAIR ADDED', remove2: 'DELETE',
   },
   /* Sprint 3: Bestiary, exploring, gear, shop, workshop */
+  logout: 'LOG OUT',
   kind: { card: 'CARD', gear: 'GEAR', den: 'DEN ITEM' },
   lucky: {
     flow: 'LUCKY BREAK: tasks get cancelled and friends help out sometimes, but luck is not a plan. Start early next time.',
@@ -207,7 +209,7 @@ PQ.T = {
     sold: 'SOLD', youGot: 'YOU BOUGHT',
   },
   workshop: {
-    title: 'WORKSHOP', hint: 'Make use of spare copies so nothing is wasted.',
+    title: 'WORKSHOP', fuseTitle: 'FUSE', hint: 'Make use of spare copies so nothing is wasted.',
     upgrade: (n) => 'UPGRADE: ' + n + ' COPIES, +1 LEVEL', upgraded: 'UPGRADED!', max: 'MAX',
     fuse: (r, n, c) => 'FUSE ' + n + ' SPARE ' + r.toUpperCase() + ' GEAR + ' + c + ' COINS', fused: 'FUSED! YOU GOT', spare: (n) => 'SPARE COPIES: ' + n,
     shards: (n) => 'TURN ' + n + ' SHARDS INTO 1 SKILL POINT', shardsHave: (n) => 'SHARDS: ' + n, skillPoint: 'SKILL POINT GAINED',

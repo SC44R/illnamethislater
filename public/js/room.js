@@ -8,6 +8,13 @@ PQ.room = (function () {
   const SCREEN = { x: 291, y: 365, w: 114 };            // the laptop screen inside the picture
 
   const view = PQ.$('#view'), cam = PQ.$('#cam'), spots = PQ.$('#spots'), hud = PQ.$('#hud');
+  const out = h('button', { class: 'logout', 'aria-label': PQ.T.logout, onclick: logout }, icon('ui/icon_back.png', 'ic-s'), h('span', { class: 'lbl' }, PQ.T.logout));
+  document.body.append(out);
+
+  async function logout() {
+    await PQ.api('/logout', 'POST');
+    location.reload();
+  }
   const R = { state: PQ.initialState, mode: 'login' };
   let cur = { x: SCREEN.x, y: SCREEN.y, z: 1 };
 
@@ -65,18 +72,21 @@ PQ.room = (function () {
   const SPOTS = [
     { key: 'laptop', x: 291, y: 318, icon: 'ui/hotspot_laptop.png', label: PQ.T.spot.planner, action: openPlanner },
     { key: 'bed', x: 700, y: 440, icon: 'ui/hotspot_bed.png', label: PQ.T.spot.bed, action: endDay },
-    { key: 'cards', x: 470, y: 458, icon: 'cards/hotspot_cards.png', label: PQ.T.spot.cards, action: openCards },
+    { key: 'cards', x: 470, y: 458, icon: 'ui/hotspot_cards.png', label: PQ.T.spot.cards, action: openCards },
+    { key: 'bestiary', x: 528, y: 290, icon: 'ui/hotspot_bestiary.png', label: PQ.T.spot.bestiary, action: () => openPanel(528, 300, 2.6, PQ.bestiary) },
+    { key: 'explore', x: 800, y: 240, icon: 'ui/hotspot_explore.png', label: PQ.T.spot.explore, action: () => openPanel(800, 250, 2.0, PQ.explore) },
+    { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop) },
   ];
   SPOTS.forEach((s) => {
     spots.append(h('button', { class: 'spot', style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
   });
 
-  R.hideRoomUI = function () { spots.classList.remove('on'); hud.classList.remove('on'); };
+  R.hideRoomUI = function () { spots.classList.remove('on'); hud.classList.remove('on'); out.classList.remove('on'); };
 
   R.showRoom = function () {
     R.mode = 'room';
     go(W / 2, H / 2, 1, 1.2);
-    setTimeout(() => { if (R.mode === 'room') { spots.classList.add('on'); hud.classList.add('on'); } }, 1200);
+    setTimeout(() => { if (R.mode === 'room') { spots.classList.add('on'); hud.classList.add('on'); out.classList.add('on'); } }, 1200);
     updateHud();
   };
 
@@ -93,6 +103,13 @@ PQ.room = (function () {
     setTimeout(() => PQ.cards.open(), 950);
   }
   R.leaveCards = function () { PQ.cards.close(); R.showRoom(); };
+
+  function openPanel(x, y, zoom, mod) {
+    R.hideRoomUI(); R.mode = 'zoom';
+    go(x, y, zoom, 1.1);
+    setTimeout(() => mod.open(), 950);
+  }
+  R.leavePanel = function () { PQ.bestiary.close(); PQ.explore.close(); PQ.shop.close(); R.showRoom(); };
 
   async function endDay() {
     R.hideRoomUI(); R.mode = 'zoom';

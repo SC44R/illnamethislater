@@ -53,7 +53,11 @@
   <script src="{{ asset('js/focustuner.js') }}"></script>
   <script src="{{ asset('js/memorymatch.js') }}"></script>
   <script src="{{ asset('js/effects.js') }}"></script>
+  <script src="{{ asset('js/gear.js') }}"></script>
   <script src="{{ asset('js/cards.js') }}"></script>
+  <script src="{{ asset('js/bestiary.js') }}"></script>
+  <script src="{{ asset('js/explore.js') }}"></script>
+  <script src="{{ asset('js/shop.js') }}"></script>
   <script src="{{ asset('js/planner.js') }}"></script>
   <script src="{{ asset('js/session.js') }}"></script>
   <script src="{{ asset('js/room.js') }}"></script>

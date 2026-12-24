@@ -77,6 +77,7 @@ PQ.cards = (function () {
       h('div', { class: 'sect' }, C.album),
       PQ.say('hint', C.albumHint),
       album(),
+      PQ.gear.section(render),
       deckSection(),
     ].filter(Boolean));
   }

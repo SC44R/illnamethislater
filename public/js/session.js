@@ -142,6 +142,12 @@ PQ.session = (function () {
     const focusFill = h('div', { class: 'fill focus' }), focusNum = h('b', {});
     const progFill = h('div', { class: 'fill prog' }), progNum = h('b', {}, '0%'), comboNum = h('b', {}, '0');
     const area = h('div', { class: 'bc-area ' + kind }, h('div', { class: 'bc-root' }));
+    const tools = cfg.tools || {};
+    let eraserLeft = tools.eraser || 0;
+    const eraserCount = h('span', { class: 'lbl' }, T.tool.left(eraserLeft));
+    const eraserBtn = tools.eraser ? PQ.btn('gear/gear_eraser.png', T.tool.eraser, useEraser, 'small') : null;
+    const nextLbl = tools.planner ? h('span', { class: 'lbl nextd' }, '') : null;
+    const toolRow = (eraserBtn || nextLbl) ? h('div', { class: 'hudrow tools' }, eraserBtn, eraserBtn ? eraserCount : null, h('span', { class: 'spacer' }), nextLbl) : null;
     const how = { beat_click: G.how, focus_tuner: G.howTuner, memory_match: G.howMemory }[kind] || G.how;
     const root = h('div', { class: 'panel game ' + kind, id: 'game' },
       h('div', { class: 'hudrow' },
@@ -152,6 +158,7 @@ PQ.session = (function () {
         kind === 'beat_click' ? [icon('ui/icon_combo.png', 'ic-s'), h('span', { class: 'lbl' }, G.combo), comboNum] : null),
       h('div', { class: 'hudrow' }, icon('ui/icon_focus.png', 'ic-s'), h('span', { class: 'lbl w' }, G.focus), h('div', { class: 'bar wide' }, focusFill), focusNum),
       h('div', { class: 'hudrow' }, icon('ui/icon_task.png', 'ic-s'), h('span', { class: 'lbl w' }, G.progress), h('div', { class: 'bar wide' }, progFill), progNum),
+      toolRow,
       area,
       PQ.say('hint how', how)
     );
@@ -171,6 +178,24 @@ PQ.session = (function () {
     }
     hud({ focus_current: cfg.focus_current, focus_max: cfg.focus_max, points: 0, target: cfg.target_points, combo: 0 });
 
+    function showNext() {
+      if (!nextLbl) return;
+      const ev = events[nextEvent];
+      nextLbl.textContent = ev ? T.tool.next(ev.name) : '';
+    }
+    showNext();
+
+    async function useEraser() {
+      if (ended || eraserLeft < 1) { PQ.toast('ui/icon_warn.png', T.error.no_tool_charges); return; }
+      const r = await PQ.api('/sessions/' + id + '/tool', 'POST', { tool: 'eraser' });
+      if (!r.ok) { PQ.fail(r); return; }
+      eraserLeft = (r.data.charges && r.data.charges.eraser) || 0;
+      eraserCount.textContent = T.tool.left(eraserLeft);
+      eraserBtn.classList.toggle('dis', eraserLeft < 1);
+      hud(r.data.session);
+      PQ.toast('ui/icon_check.png', T.tool.restored(r.data.restored));
+    }
+
     const Game = GAMES[kind]();
     const game = new Game(PQ.$('.bc-root', area), cfg, {
       onFrame: () => {
@@ -178,7 +203,7 @@ PQ.session = (function () {
         // Focus Tuner and Memory Match also give a smoother estimate, so distractions can land in the middle of a stage
         const now = Math.max(progress, game.progressEstimate ? game.progressEstimate() : 0);
         const ev = events[nextEvent];
-        if (ev && now >= ev.at_progress) { nextEvent++; showPopup(ev); }
+        if (ev && now >= ev.at_progress) { nextEvent++; showNext(); showPopup(ev); }
       },
       onRound: (result) => {
         // results are sent in order, one after the other
@@ -231,7 +256,11 @@ PQ.session = (function () {
         popup._say.textContent = ok ? T.popup.nice : T.popup.fail;
         const r = await PQ.api('/sessions/' + id + '/dismiss', 'POST', { event_id: ev.id, success: ok, elapsed_ms: Math.round(elapsed) });
         if (r.ok && r.data.damage) popup._say.textContent = T.popup.fail + ' ' + T.popup.damage(r.data.damage);
-        await PQ.sleep(650);
+        if (r.ok && r.data.result === 'forgiven') popup._say.textContent = T.popup.forgiven;
+        const fresh = r.ok && r.data.bestiary && r.data.bestiary.first_beat ? r.data.bestiary : null;
+        if (fresh) popup._say.textContent = T.popup.nice + ' ' + T.popup.newEntry(fresh.name);
+        await PQ.sleep(fresh || (r.ok && r.data.result === 'forgiven') ? 1600 : 650);
+        if (fresh) PQ.toast('ui/icon_check.png', fresh.name + ': ' + fresh.tip);
         popup.remove();
         popupOpen = false;
         if (!r.ok) { game.resume(); return; }
@@ -324,6 +353,7 @@ PQ.session = (function () {
       h('div', { class: 'rtitle ' + key }, R[key]),
       picture,
       PQ.say('hint', R[key + 'Text']),
+      flowOrSlip ? h('div', { class: 'lesson' }, PQ.say('sect', R.lessonTitle), PQ.say('hint', PQ.T.lucky[res.state])) : null,
       res.state === 'cleared' ? h('div', { class: 'rstars' }, h('span', { class: 'lbl' }, R.stars), PQ.stars(res.stars)) : null,
       h('div', { class: 'nums' },
         h('span', { class: 'num' }, icon('ui/icon_xp.png', 'ic-s'), h('span', { class: 'lbl' }, R.xp), h('b', {}, '+' + res.xp)),
