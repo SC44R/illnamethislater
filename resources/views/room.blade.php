@@ -58,6 +58,9 @@
   <script src="{{ asset('js/bestiary.js') }}"></script>
   <script src="{{ asset('js/explore.js') }}"></script>
   <script src="{{ asset('js/shop.js') }}"></script>
+  <script src="{{ asset('js/skilltree.js') }}"></script>
+  <script src="{{ asset('js/den.js') }}"></script>
+  <script src="{{ asset('js/phone.js') }}"></script>
   <script src="{{ asset('js/planner.js') }}"></script>
   <script src="{{ asset('js/session.js') }}"></script>
   <script src="{{ asset('js/room.js') }}"></script>

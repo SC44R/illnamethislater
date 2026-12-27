@@ -7,7 +7,6 @@ use App\Models\MemoryPair;
 use App\Models\ProcrastinatorType;
 use App\Models\Task;
 use App\Models\TaskSession;
-use App\Models\UserDenItem;
 use App\Models\User;
 
 /** Builds the JSON the browser needs to draw the room. */
@@ -22,7 +21,10 @@ class GameStateService
         private GearService $gear,
         private BestiaryService $bestiary,
         private LootService $loot,
-        private ShopService $shop
+        private ShopService $shop,
+        private SkillTreeService $tree,
+        private DenService $den,
+        private NudgeService $buddies
     ) {
     }
 
@@ -74,9 +76,7 @@ class GameStateService
             'minigames' => config('game.available_minigames'),
             // Sprint 3: gear, den items, Bestiary, exploring, the shop and the workshop
             'gear' => $this->gear->state($user),
-            'den' => UserDenItem::with('den')->where('user_id', $user->id)->get()->map(fn ($u) => [
-                'name' => $u->den->name, 'rarity' => $u->den->rarity, 'icon' => 'den/' . $u->den->icon, 'copies' => (int) $u->copies, 'description' => $u->den->description,
-            ])->values(),
+            'den' => $this->den->state($user),
             'bestiary' => $this->bestiary->entries($user),
             'areas' => $this->loot->areas($user),
             'explore' => [
@@ -90,6 +90,9 @@ class GameStateService
                 'fuse_cost' => ['common' => (int) \App\Support\Balance::get('craft.fuse_cost.common', 20), 'uncommon' => (int) \App\Support\Balance::get('craft.fuse_cost.uncommon', 60)],
                 'shards_per_point' => (int) \App\Support\Balance::get('craft.shards_per_point', 5),
             ],
+            // Sprint 4
+            'tree' => $this->tree->state($user),
+            'buddy' => $this->buddies->state($user),
             'active_session_id' => $active?->id,
         ];
     }

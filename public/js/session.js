@@ -120,7 +120,7 @@ PQ.session = (function () {
         h('div', { class: 'bandinfo pop' },
           h('div', { class: 'bandname ' + roll.band }, T.band[roll.band]),
           h('div', { class: 'rolltotal' }, D.roll + ' ' + roll.d20 + ' + ' + D.bonus + ' ' + (roll.total - roll.d20) + ' = ' + roll.total),
-          h('div', { class: 'bandtext' }, T.bandText[roll.band])));
+          h('div', { class: 'bandtext' }, outcome.scene === 'friend_completed' ? T.result.friendText(outcome.summary.results.xp_info.friend) : T.bandText[roll.band])));
 
       // The real grades of the cards you played are shown only now, after the roll. The player must press CONTINUE to read them.
       if (outcome.reveal && outcome.reveal.length) {
@@ -330,8 +330,9 @@ PQ.session = (function () {
     const flowOrSlip = res.state === 'flow' || res.state === 'slip';
     // Flow and Slip have their own scene pictures. For cleared / failed the coloured title below is the banner
     // (the placeholder banner pictures had stars baked in, which disagreed with the real star count).
+    const friend = res.outcome === 'friend_completed';
     const picture = flowOrSlip
-      ? icon('scenes/scene_' + (res.state === 'flow' ? 'task_cancelled' : 'slip_generic') + '.png', 'scene')
+      ? icon('scenes/scene_' + (res.state === 'slip' ? 'slip_generic' : friend ? 'friend_completed' : 'task_cancelled') + '.png', 'scene')
       : null;
     const key = ['cleared', 'failed', 'flow', 'slip'].includes(res.state) ? res.state : 'failed';
 
@@ -352,7 +353,7 @@ PQ.session = (function () {
     const root = h('div', { class: 'panel results', id: 'results' },
       h('div', { class: 'rtitle ' + key }, R[key]),
       picture,
-      PQ.say('hint', R[key + 'Text']),
+      PQ.say('hint', friend ? R.friendText((res.xp_info && res.xp_info.friend) || '?') : R[key + 'Text']),
       flowOrSlip ? h('div', { class: 'lesson' }, PQ.say('sect', R.lessonTitle), PQ.say('hint', PQ.T.lucky[res.state])) : null,
       res.state === 'cleared' ? h('div', { class: 'rstars' }, h('span', { class: 'lbl' }, R.stars), PQ.stars(res.stars)) : null,
       h('div', { class: 'nums' },

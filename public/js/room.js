@@ -45,6 +45,9 @@ PQ.room = (function () {
 
   function updateHud() {
     const s = R.state, T = PQ.T;
+    PQ.den.draw();
+    const phone = spots.querySelector('[data-key=phone]');     // the phone rings when something is waiting
+    if (phone) phone.classList.toggle('ringing', !!(s.auth && s.buddy && (s.buddy.cheers.length || s.buddy.requests.length)));
     if (!s.auth || !s.stats) { hud.replaceChildren(); updatePile(); return; }
     const item = (path, key, value) => h('span', { class: 'hi', title: T.hudTip[key] || '' }, icon(path, 'ic-s'), h('span', { class: 'lbl' }, T.hud[key]), h('b', {}, value));
     hud.replaceChildren(
@@ -75,10 +78,13 @@ PQ.room = (function () {
     { key: 'cards', x: 470, y: 458, icon: 'ui/hotspot_cards.png', label: PQ.T.spot.cards, action: openCards },
     { key: 'bestiary', x: 528, y: 290, icon: 'ui/hotspot_bestiary.png', label: PQ.T.spot.bestiary, action: () => openPanel(528, 300, 2.6, PQ.bestiary) },
     { key: 'explore', x: 800, y: 240, icon: 'ui/hotspot_explore.png', label: PQ.T.spot.explore, action: () => openPanel(800, 250, 2.0, PQ.explore) },
+    { key: 'tree', x: 640, y: 150, icon: 'ui/hotspot_tree.png', label: PQ.T.spot.tree, action: () => openPanel(640, 170, 2.2, PQ.tree) },
+    { key: 'den', x: 890, y: 560, icon: 'ui/hotspot_den.png', label: PQ.T.spot.den, action: openDen },
+    { key: 'phone', x: 420, y: 395, icon: 'ui/hotspot_phone.png', label: PQ.T.spot.phone, action: () => openPanel(420, 400, 2.4, PQ.phone) },
     { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop) },
   ];
   SPOTS.forEach((s) => {
-    spots.append(h('button', { class: 'spot', style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
+    spots.append(h('button', { class: 'spot', 'data-key': s.key, style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
   });
 
   R.hideRoomUI = function () { spots.classList.remove('on'); hud.classList.remove('on'); out.classList.remove('on'); };
@@ -109,7 +115,13 @@ PQ.room = (function () {
     go(x, y, zoom, 1.1);
     setTimeout(() => mod.open(), 950);
   }
-  R.leavePanel = function () { PQ.bestiary.close(); PQ.explore.close(); PQ.shop.close(); R.showRoom(); };
+  R.leavePanel = function () { PQ.bestiary.close(); PQ.explore.close(); PQ.shop.close(); PQ.tree.close(); PQ.den.close(); PQ.phone.close(); R.showRoom(); };
+
+  function openDen() {
+    R.hideRoomUI(); R.mode = 'zoom';
+    go(W / 2, H / 2, 1, 0.6);
+    PQ.den.open();
+  }
 
   async function endDay() {
     R.hideRoomUI(); R.mode = 'zoom';

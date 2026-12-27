@@ -51,6 +51,25 @@ return [
     'shop' => ['items' => 6, 'price' => ['common' => 30, 'uncommon' => 80, 'rare' => 200]],
     'craft' => ['upgrade_copies' => 3, 'upgrade_max' => 3, 'fuse_count' => 3, 'fuse_cost' => ['common' => 20, 'uncommon' => 60], 'shards_per_point' => 5],
     'bestiary' => ['first_beat_xp' => 5],
+    // ---- Sprint 4 ----
+    'den' => [
+        'base_slots' => 4,          // more slots come from the unlocks table (den_slot)
+        'lamp_focus' => 5, 'plant_calm' => 1, 'poster_willpower' => 1,
+        'desk_backlog' => 1, 'chair_focus' => 5, 'bookshelf_xp' => 10,   // bookshelf is a percentage
+    ],
+    'buddy' => [
+        'encouraged' => 2,          // roll bonus from a cheer, used once
+        'iou' => 2,                 // roll penalty while you owe a friend
+        'friend_flow_chance' => 100,   // percent of Flow rolls that are "Friend completed it" when you have a buddy
+    ],
+    'skill' => [
+        'max_level' => 5, 'cost' => 1,          // skill points per card level
+        'perk_at' => 5,                         // points spent in one branch to unlock its perk
+        'chain_step' => 1,                      // roll bonus per card that follows the branch order
+        'starting_roll' => 1,                   // Warm Start: roll bonus when a Starting card is played
+        'sustaining_focus' => 10,               // Second Wind: extra max Focus
+        'recovering_pity_after' => 1,           // Soft Landing: the Lucky Break bonus after this many Slips
+    ],
     'tools' => ['eraser_charges' => 1],
     'memory' => ['pair_points' => 10, 'budget_3_stars' => 2, 'budget_2_stars' => 3, 'max_custom_pairs' => 40],
 ];

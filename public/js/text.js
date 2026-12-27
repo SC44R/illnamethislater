@@ -17,7 +17,7 @@ PQ.T = {
   },
 
   /* the room */
-  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS', bestiary: 'BESTIARY', explore: 'GO EXPLORING', shop: 'SHOP AND WORKSHOP' },
+  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS', bestiary: 'BESTIARY', explore: 'GO EXPLORING', shop: 'SHOP AND WORKSHOP', tree: 'SKILL TREE', den: 'DECORATE', phone: 'PHONE' },
   sleeping: 'SLEEPING...',
   hud: { focus: 'FOCUS', willpower: 'WILL', calm: 'CALM', drive: 'DRIVE', backlog: 'BACKLOG', xp: 'XP', coins: 'COINS', date: 'DATE', level: 'LV' },
   hudTip: {
@@ -60,13 +60,13 @@ PQ.T = {
   dice: {
     title: 'FATE ROLL', tapToRoll: 'TAP THE DIE TO ROLL', bonus: 'BONUS', roll: 'ROLL', total: 'TOTAL', odds: 'YOUR ODDS', back: 'BACK', rolling: 'ROLLING...',
     playCards: 'PLAY CARDS (OPTIONAL)',
-    cardsHint: (n) => 'Pick up to ' + n + ' cards to improve your odds. "?" means you have not tested that card on this kind of task yet. A played card rests for 2 rolls.',
+    cardsHint: (n) => 'Pick up to ' + n + ' cards to improve your odds. Picking them in the order STARTING, SUSTAINING, RECOVERING gives a chain bonus. "?" means you have not tested that card on this kind of task yet. A played card rests for 2 rolls.',
     noCards: 'You have no cards in your hand. Open CARDS in the room to choose some.',
     cause: 'WHY YOU PUT IT OFF', learned: 'WHAT YOU LEARNED',
     reveal: (g) => g,
     newGrade: 'NEW!', game: 'GAME',
   },
-  mod: { drive: 'DRIVE', cards: 'CARDS', gear: 'GEAR', buff: 'BUFF', pity: 'LUCKY BREAK', backlog: 'BACKLOG', iou: 'IOU' },
+  mod: { drive: 'DRIVE', cards: 'CARDS', gear: 'GEAR', chain: 'CHAIN', perk: 'PERK', buff: 'BUFF', pity: 'LUCKY BREAK', backlog: 'BACKLOG', iou: 'IOU' },
   band: { slip: 'SLIP', hard: 'HARD', normal: 'NORMAL', easy: 'EASY', flow: 'FLOW' },
   bandText: {
     slip: 'You slipped. No game this time. Small XP. The task stays in your backlog.',
@@ -119,6 +119,7 @@ PQ.T = {
     clearedText: 'Great work! Your task is done.',
     failedText: 'You ran out of Focus. The task goes to your backlog.',
     flowText: 'The task is cancelled for you. Half XP, no stars.',
+    friendText: (n) => n + ' completed it for you! Half XP, no stars. You owe ' + n + ' one: send a cheer back.',
     slipText: 'No game this time. The task stays in your backlog.',
     xp: 'XP', coins: 'COINS', stars: 'STARS', band: 'ROLL', cont: 'CONTINUE',
     level: 'LEVEL', nextLevel: (a, b) => a + ' / ' + b + ' XP TO NEXT LEVEL', maxLevel: 'MAX LEVEL',
@@ -149,6 +150,10 @@ PQ.T = {
     max_upgrade: 'ALREADY AT MAX UPGRADE', not_enough_coins: 'NOT ENOUGH COINS', not_enough_extras: 'NOT ENOUGH SPARE COPIES',
     cannot_fuse_rare: 'RARE CANNOT BE FUSED', not_enough_shards: 'NOT ENOUGH SHARDS', not_in_stock: 'NOT IN THE SHOP TODAY',
     already_bought: 'ALREADY BOUGHT', no_tool_charges: 'NO TOOL USES LEFT', nothing_to_undo: 'NOTHING TO UNDO YET',
+    player_not_found: 'NO PLAYER WITH THAT EMAIL', cannot_befriend_self: 'THAT IS YOU', already_friends: 'ALREADY BUDDIES',
+    already_requested: 'ALREADY ASKED', request_not_found: 'REQUEST NOT FOUND', not_friends: 'ONLY BUDDIES CAN CHEER', already_cheered: 'ALREADY CHEERED TODAY', bad_icon: 'UNKNOWN CHEER',
+    den_not_owned: 'YOU DO NOT HAVE THAT ITEM', slot_taken: 'THAT SLOT IS TAKEN',
+    card_cannot_level: 'THAT CARD CANNOT LEVEL UP', card_max_level: 'ALREADY AT MAX LEVEL', no_skill_points: 'NO SKILL POINTS',
     too_many_cards: 'TOO MANY CARDS', card_not_in_hand: 'THAT CARD IS NOT IN YOUR HAND', card_cooling_down: 'THAT CARD IS RESTING',
     card_not_owned: 'YOU DO NOT HAVE THAT CARD', duplicate_card: 'THE SAME CARD TWICE', hand_full: 'YOUR HAND IS FULL', deck_full: 'YOUR PAIR LIST IS FULL',
     text_a: 'ENTER BOTH SIDES', text_b: 'ENTER TWO DIFFERENT SIDES',
@@ -176,6 +181,33 @@ PQ.T = {
     unknown: 'NOT TESTED YET', noCards: 'No cards yet.',
     deck: 'MY MEMORY PAIRS', deckHint: 'Add your own pairs, for example a word and its meaning. Memory Match uses your pairs first.',
     sideA: 'Side A (a word)', sideB: 'Side B (its match)', addPair: 'ADD PAIR', noPairs: 'No pairs yet.', pairAdded: 'PAIR ADDED', remove2: 'DELETE',
+  },
+  /* Sprint 4: phone */
+  buddy: {
+    title: 'PHONE', hint: 'Buddies send each other picture cheers. A cheer gives +2 on one dice roll. You can send one per task per day.',
+    add: 'ADD BUDDY', email: "Your friend's email", sent: 'REQUEST SENT', now: 'YOU ARE NOW BUDDIES', requests: 'REQUESTS', accept: 'ACCEPT', decline: 'NO THANKS',
+    friends: 'BUDDIES', none: 'No buddies yet. Add one by email.', inbox: 'CHEERS WAITING FOR YOUR NEXT ROLL', noCheers: 'No cheers waiting.',
+    anyTask: 'next roll', forYou: 'JUST SAYING HI', block: (n) => 'BLOCK ' + n, cheered: 'CHEERED', cheerSent: 'CHEER SENT', iouCleared: 'IOU PAID BACK!',
+    owe: 'YOU OWE THEM. Send any cheer to pay it back.', oweRoll: 'You have an IOU: -2 on dice rolls until you cheer back.', pick: 'PICK A CHEER, THEN PRESS A BUTTON',
+    icon: { heart: 'HEART', thumbs_up: 'THUMBS UP', star: 'STAR', flame: 'FLAME', hand: 'HIGH FIVE', flag: 'FLAG' },
+  },
+  /* Sprint 4: den */
+  den: {
+    title: 'DECORATE', done: 'DONE', hint: 'Press a slot in the room, then pick an item. Only placed items give their bonus.',
+    slot: (n) => 'SLOT ' + n, pick: (n) => 'PICK AN ITEM FOR SLOT ' + n, remove: 'TAKE AWAY', placed: (n) => 'IN SLOT ' + n,
+    none: 'No den items yet. Explore the cafe or visit the shop.', slots: (n) => n + ' SLOTS. More open as you level up.', choose: 'Press a slot first.',
+  },
+  /* Sprint 4: skill tree */
+  tree: {
+    title: 'SKILL TREE', points: 'SKILL POINTS', hint: 'Spend a skill point to level up a card. Level 3 and level 5 make a well-fitting card stronger. Skill points come from levelling up.',
+    chain: 'CHAIN: pick cards in the order STARTING, SUSTAINING, RECOVERING for a bonus on the dice roll.',
+    up: 'LEVEL UP', max: 'MAX LEVEL', leveled: 'CARD LEVELLED UP', none: 'No cards in this branch yet.',
+    progress: (a, b) => a + ' / ' + b + ' POINTS', on: 'PERK ACTIVE', off: 'PERK LOCKED',
+    perk: {
+      Starting: { name: 'WARM START', text: '+1 to the dice roll when you play a Starting card.' },
+      Sustaining: { name: 'SECOND WIND', text: '+10 maximum Focus in every task.' },
+      Recovering: { name: 'SOFT LANDING', text: 'The Lucky Break bonus arrives after 1 Slip instead of 2.' },
+    },
   },
   /* Sprint 3: Bestiary, exploring, gear, shop, workshop */
   logout: 'LOG OUT',

@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BuddyController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\DeckController;
+use App\Http\Controllers\DenController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\GearController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SkillTreeController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Controllers\HandController;
 use App\Http\Controllers\PlannerController;
@@ -40,6 +43,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/workshop/upgrade', [WorkshopController::class, 'upgrade']);
     Route::post('/workshop/fuse', [WorkshopController::class, 'fuse']);
     Route::post('/workshop/shards', [WorkshopController::class, 'shards']);
+    Route::post('/buddy/request', [BuddyController::class, 'request'])->middleware('throttle:20,1');
+    Route::post('/buddy/respond', [BuddyController::class, 'respond']);
+    Route::post('/buddy/cheer', [BuddyController::class, 'cheer']);
+    Route::post('/den/place', [DenController::class, 'place']);
+    Route::post('/den/remove', [DenController::class, 'remove']);
+    Route::post('/skills/level', [SkillTreeController::class, 'levelUp']);
     Route::post('/shop/buy', [ShopController::class, 'buy']);
     Route::post('/sessions/{session}/tool', [SessionController::class, 'tool']);
     Route::post('/sessions/{session}/odds', [SessionController::class, 'odds']);
@@ -68,6 +77,37 @@ if (app()->isLocal()) {
             foreach (\App\Models\GearItem::all() as $gear) {
                 \App\Models\UserGear::firstOrCreate(['user_id' => auth()->id(), 'gear_id' => $gear->id]);
             }
+            return redirect('/');
+        });
+        // Makes a practice buddy (buddy@example.com) who is already your friend and has sent you a cheer.
+        Route::get('/dev/buddy', function () {
+            $bot = \App\Models\User::firstOrCreate(['email' => 'buddy@example.com'], ['name' => 'Sam', 'password' => \Illuminate\Support\Str::random(32)]);
+            $bot->forceFill(['procrastinator_type_id' => $bot->procrastinator_type_id ?? 1])->save();
+            $buddies = app(\App\Services\NudgeService::class);
+            if (!in_array($bot->id, $buddies->friendIds(auth()->user()), true)) {
+                $buddies->request($bot, auth()->user()->email);
+                $buddies->request(auth()->user(), $bot->email);
+            }
+            try {
+                $buddies->cheer($bot, auth()->id(), 'star');
+            } catch (\App\Exceptions\GameRuleException) {
+                // Sam already cheered today
+            }
+            return redirect('/');
+        });
+        // The next Fate Roll shows this number (for example /dev/d20/20 for Flow).
+        Route::get('/dev/d20/{n}', function (int $n) {
+            session(['dev_d20' => max(1, min(20, $n))]);
+            return redirect('/');
+        });
+        Route::get('/dev/den', function () {
+            foreach (\App\Models\DenItem::all() as $den) {
+                \App\Models\UserDenItem::firstOrCreate(['user_id' => auth()->id(), 'den_item_id' => $den->id]);
+            }
+            return redirect('/');
+        });
+        Route::get('/dev/points/{n}', function (int $n) {
+            auth()->user()->forceFill(['skill_points' => max(0, $n)])->save();
             return redirect('/');
         });
         Route::get('/dev/level/{n}', function (int $n) {

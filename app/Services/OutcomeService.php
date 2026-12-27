@@ -14,7 +14,9 @@ class OutcomeService
         private MinigameFactory $factory,
         private MinigameService $minigames,
         private RewardService $rewards,
-        private CardService $cards
+        private CardService $cards,
+        private DenService $den,
+        private NudgeService $buddies
     ) {
     }
 
@@ -31,25 +33,40 @@ class OutcomeService
             $user->forceFill(['roll_count' => $rollNumber])->save();
             $reveal = $this->cards->revealAndCooldown($user, $task, $roll['cards_eval'] ?? [], $rollNumber);
 
+            if (!empty($roll['buff_id'])) {
+                $this->buddies->useBuff($roll['buff_id']);   // a cheer works once
+            }
+
             $fate = FateRoll::create([
                 'task_session_id' => $session->id, 'd20' => $roll['d20'], 'modifiers' => $roll['modifiers'],
                 'total' => $roll['total'], 'band' => $band, 'cards' => $reveal,
             ]);
 
             if ($band === 'flow') {
-                // Autocomplete. For now the story is always "Task cancelled". "Friend completed it" arrives with the buddy feature.
+                // Autocomplete: a buddy "completed it for you" (you owe them), or without a buddy the task is cancelled.
                 $xp = (int) round($base * (float) Balance::get('reward.flow_mult', 0.5));
                 $coins = (int) round($xp / 2);
-                $task->update(['status' => 'cancelled']);
+                $xp = $this->den->boostXp($user, $xp);
+                $helper = $this->buddies->helper($user, (int) $session->seed, (int) Balance::get('buddy.friend_flow_chance', 100));
+                $scene = $helper ? 'friend_completed' : 'task_cancelled';
+                if ($helper) {
+                    $task->update(['status' => 'done', 'completed_at' => now()]);
+                    $this->buddies->owe($user, $helper);
+                } else {
+                    $task->update(['status' => 'cancelled']);
+                }
                 $user->forceFill(['last_flow_date' => $user->game_date, 'slip_streak' => 0])->save();
-                $this->finishWithoutMinigame($session, 'flow', 'task_cancelled', $xp, $coins);
-                $fate->update(['outcome_code' => 'task_cancelled']);
-                return ['type' => 'flow', 'scene' => 'task_cancelled', 'reveal' => $reveal, 'summary' => $this->minigames->summary($session->refresh())];
+                $this->finishWithoutMinigame($session, 'flow', $scene, $xp, $coins);
+                if ($helper) {
+                    $session->update(['reward_info' => $session->reward_info + ['friend' => $helper->name]]);
+                }
+                $fate->update(['outcome_code' => $scene]);
+                return ['type' => 'flow', 'scene' => $scene, 'reveal' => $reveal, 'summary' => $this->minigames->summary($session->refresh())];
             }
 
             if ($band === 'slip') {
                 // Auto lose. The task stays pending and the player gets 25% effort XP.
-                $xp = (int) round($base * (float) Balance::get('reward.slip_mult', 0.25));
+                $xp = $this->den->boostXp($user, (int) round($base * (float) Balance::get('reward.slip_mult', 0.25)));
                 if ($task->status === 'open') {
                     $task->update(['status' => 'pending']);
                 }

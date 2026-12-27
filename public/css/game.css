@@ -519,3 +519,49 @@ b { font-weight: normal; }
 .logout.on { display: inline-flex; }
 .logout:hover, .logout:focus-visible { background: #5a43b0; outline: none; }
 .logout .lbl { font-size: 8px; }
+
+/* ================================================================ Sprint 4 ================================================================ */
+
+/* ---------------------------------------------------------------- skill tree */
+.panel.tree { width: min(920px, 96vw); display: flex; flex-direction: column; gap: 10px; }
+.tbranches { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; align-items: start; }
+.tbranch { border: 3px solid #4a4380; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.tbranch.on { border-color: var(--gold); }
+.tperk { width: 100%; box-sizing: border-box; border: 2px dashed var(--violet); padding: 6px; display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; font-size: 8px; line-height: 1.7; }
+.tperk b { color: var(--gold); font-size: 9px; }
+.tbar { width: 100%; height: 10px; border: 2px solid #fff; background: #222; }
+.tbar .fill { height: 100%; }
+.tnodes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.tnode { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+/* ---------------------------------------------------------------- the den */
+#den { position: absolute; inset: 0; pointer-events: none; }
+.den-layer { position: absolute; left: 0; top: 0; width: 1024px; height: 682px; image-rendering: pixelated; }
+.den-item { position: absolute; width: 64px; height: 64px; transform: translate(-50%, -100%); image-rendering: pixelated; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .5)); }
+.dslot { position: absolute; width: 64px; height: 64px; transform: translate(-50%, -100%); padding: 0; background: rgba(28, 22, 48, .45); border: 2px dashed var(--gold); pointer-events: auto; cursor: pointer; }
+.dslot.on { background: rgba(255, 211, 107, .35); border-style: solid; }
+.dslot .dpic { width: 56px; height: 56px; image-rendering: pixelated; }
+.dslot span { position: absolute; left: 2px; top: 2px; font: 8px var(--pixel); color: var(--gold); text-shadow: 1px 1px 0 #000; }
+.panel.denbar { top: 8px; transform: translateX(-50%); width: min(900px, 96vw); max-height: 46vh; display: flex; flex-direction: column; gap: 8px; }
+.ditems { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ditem { width: 128px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: rgba(255, 255, 255, .05); border: 3px solid #4a4380; color: #fff; padding: 6px; font: 8px/1.6 var(--pixel); cursor: pointer; }
+.ditem.uncommon { border-color: #55b583; } .ditem.rare { border-color: #d6a5ff; } .ditem.on { background: #4a3a88; }
+.ditem .dpic { width: 40px; height: 40px; image-rendering: pixelated; }
+.ditem span { color: var(--soft); } .ditem em { color: var(--gold); font-style: normal; }
+
+/* ---------------------------------------------------------------- the phone */
+.panel.phone { width: min(560px, 96vw); display: flex; flex-direction: column; gap: 10px; }
+.addfriend { display: flex; gap: 8px; }
+.addfriend input { flex: 1; min-width: 0; font: 11px monospace; padding: 6px; background: #0f0b22; color: #fff; border: 2px solid var(--violet); }
+.friend { display: flex; gap: 10px; border: 2px solid #4a4380; padding: 8px; }
+.friend.owe { border-color: var(--warn); }
+.favatar { width: 48px; height: 72px; image-rendering: pixelated; }
+.owetag { display: flex; gap: 6px; align-items: center; color: var(--warn); font-size: 8px; }
+.cheerrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.cheer { width: 32px; height: 32px; image-rendering: pixelated; }
+.gotcheer { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--violet); padding: 4px 8px; font-size: 8px; }
+.pickcheer { background: #20193f; border: 3px solid var(--violet); padding: 4px; cursor: pointer; }
+.pickcheer.on { border-color: var(--gold); background: #4a3a88; }
+.spot.ringing { animation: ring .5s ease-in-out infinite; }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .spot.ringing { animation: none; } }
