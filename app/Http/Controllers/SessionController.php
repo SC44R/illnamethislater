@@ -39,8 +39,9 @@ class SessionController extends Controller
                 'session_id' => $session->id,
                 'minigame' => $session->minigame,
                 'cause_id' => $session->task->cause_id,
+                'complication_cause_id' => $session->complication_cause_id,
                 'preview' => $this->dice->preview($user, $session->task, []),
-                'hand' => $this->cards->handView($user, $session->task),
+                'hand' => $this->cards->handView($user, $session->task, $session->complication_cause_id),
                 'max_play' => (int) \App\Support\Balance::get('card.max_play', 3),
             ];
         });
@@ -55,7 +56,7 @@ class SessionController extends Controller
             if ($session->state !== 'prep') {
                 throw new \App\Exceptions\GameRuleException('already_rolled');
             }
-            return $this->dice->preview($request->user(), $session->task, $request->validated()['card_ids'] ?? []);
+            return $this->dice->preview($request->user(), $session->task, $request->validated()['card_ids'] ?? [], $session->complication_cause_id);
         });
     }
 

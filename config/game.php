@@ -62,6 +62,19 @@ return [
         'iou' => 2,                 // roll penalty while you owe a friend
         'friend_flow_chance' => 100,   // percent of Flow rolls that are "Friend completed it" when you have a buddy
     ],
+    'practice' => [
+        'min_level' => 2,           // the Club Room unlocks at this level
+        'seconds' => 30,
+        'grace_seconds' => 20,      // time allowed for loading and a slow network
+        'runs_per_day' => 2,        // daily cap. Each run also uses one free-time block
+        // score needed for each medal: Beat Click points, Focus Tuner stages, Memory Match pairs
+        'beat_click' => ['bronze' => 60, 'silver' => 100, 'gold' => 150],
+        'focus_tuner' => ['bronze' => 1, 'silver' => 2, 'gold' => 3],
+        'memory_match' => ['bronze' => 3, 'silver' => 5, 'gold' => 7],
+        'skill_points' => ['bronze' => 1, 'silver' => 1, 'gold' => 2],
+    ],
+    'complication' => ['chance' => 25],     // percent of task attempts that reveal a second cause
+    'forecast' => ['top' => 3],             // how many likely distractions the planner shows
     'skill' => [
         'max_level' => 5, 'cost' => 1,          // skill points per card level
         'perk_at' => 5,                         // points spent in one branch to unlock its perk

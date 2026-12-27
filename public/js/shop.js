@@ -91,7 +91,7 @@ PQ.shop = (function () {
   function render() {
     if (!root) return;
     const W = T().shop, K = T().workshop, st = S();
-    root.replaceChildren(
+    root.replaceChildren(...[
       h('div', { class: 'bar' },
         PQ.btn('ui/icon_back.png', T().explore.back, () => PQ.room.leavePanel()),
         h('span', { class: 'ptitle' }, tab === 'shop' ? W.title : K.title),
@@ -100,7 +100,8 @@ PQ.shop = (function () {
         PQ.btn(null, W.title, () => { tab = 'shop'; render(); }, tab === 'shop' ? 'ok' : ''),
         PQ.btn(null, K.title, () => { tab = 'workshop'; render(); }, tab === 'workshop' ? 'ok' : '')),
       tab === 'shop' ? PQ.say('hint', W.hint) : null,
-      tab === 'shop' ? shopTab() : workshopTab());
+      tab === 'shop' ? shopTab() : workshopTab(),
+    ].filter(Boolean));
   }
 
   return { open, close, render };

@@ -24,7 +24,9 @@ class GameStateService
         private ShopService $shop,
         private SkillTreeService $tree,
         private DenService $den,
-        private NudgeService $buddies
+        private NudgeService $buddies,
+        private PracticeService $practice,
+        private ForecastService $forecast
     ) {
     }
 
@@ -93,6 +95,8 @@ class GameStateService
             // Sprint 4
             'tree' => $this->tree->state($user),
             'buddy' => $this->buddies->state($user),
+            'practice' => $this->practice->state($user),
+            'forecast' => $hasType ? $this->forecast->state($user) : [],
             'active_session_id' => $active?->id,
         ];
     }

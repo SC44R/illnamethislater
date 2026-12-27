@@ -110,3 +110,23 @@ d.ellipse([11, 14, 21, 24], fill=(245, 200, 150))
 d.rectangle([10, 25, 22, 34], fill=(110, 190, 120))
 d.polygon([(36, 26), (44, 10), (48, 12), (46, 22), (58, 23), (54, 40), (36, 38)], fill=(245, 200, 150), outline=DARK)
 scene.resize((256, 192), Image.NEAREST).save(os.path.join(OUT, 'scenes', 'scene_friend_completed.png'))
+
+
+def medal(colour):
+    return lambda d: (d.polygon([(8, 2), (14, 2), (18, 14), (12, 14)], fill=(200, 80, 80)), d.polygon([(18, 2), (24, 2), (20, 14), (14, 14)], fill=(80, 120, 200)),
+                      d.ellipse([7, 11, 25, 29], fill=colour, outline=DARK, width=2), d.rectangle([14, 16, 17, 24], fill=WHITE))
+
+
+for n, c in (('bronze', (190, 120, 70)), ('silver', (185, 195, 205)), ('gold', GOLD)):
+    icon('ui', f'medal_{n}.png', medal(c))
+icon('ui', 'hotspot_club.png', lambda d: (d.polygon([(16, 3), (20, 12), (29, 13), (22, 19), (24, 28), (16, 23), (8, 28), (10, 19), (3, 13), (12, 12)], fill=GOLD, outline=DARK), d.rectangle([14, 13, 18, 19], fill=DARK)))
+
+room = Image.new('RGBA', (96, 48), (70, 55, 100, 255))
+d = ImageDraw.Draw(room)
+d.rectangle([0, 34, 95, 47], fill=(130, 90, 60))
+for x, c in ((8, (220, 90, 90)), (38, (90, 160, 220)), (68, (110, 190, 120))):
+    d.rectangle([x, 6, x + 20, 18], fill=(235, 228, 210), outline=DARK)
+    d.ellipse([x + 7, 20, x + 14, 27], fill=(245, 200, 150))
+    d.rectangle([x + 5, 27, x + 16, 37], fill=c)
+os.makedirs(os.path.join(OUT, 'areas'), exist_ok=True)
+room.resize((384, 192), Image.NEAREST).save(os.path.join(OUT, 'areas', 'scene_club.png'))

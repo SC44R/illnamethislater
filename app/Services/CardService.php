@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\UserCard;
 use App\Support\Balance;
 use App\Support\CardMath;
+use App\Support\Complication;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -115,7 +116,7 @@ class CardService
      * Checks the chosen cards and works out their modifiers.
      * Returns the cards with BOTH the true modifier (server only) and the shown modifier (safe to send).
      */
-    public function evaluate(User $user, Task $task, array $userCardIds): array
+    public function evaluate(User $user, Task $task, array $userCardIds, ?int $secondCause = null): array
     {
         $ids = array_values(array_map('intval', $userCardIds));
         if (count($ids) !== count(array_unique($ids))) {
@@ -129,6 +130,7 @@ class CardService
         $played = UserCard::with('card')->where('user_id', $user->id)->whereIn('id', $ids)->get()->keyBy('id');
         $table = $this->gradeTable();
         $known = $this->knownSet($user, (int) $task->cause_id);
+        $knownSecond = $secondCause ? $this->knownSet($user, $secondCause) : [];
         $nextRoll = $this->nextRollNumber($user);
         $unknownMod = (int) Balance::get('card.unknown_mod', 1);
         $l3 = (int) Balance::get('card.level3_bonus', 1);
@@ -149,9 +151,21 @@ class CardService
             $grade = $this->gradeOf($uc->card_id, (int) $task->cause_id);
             $true = CardMath::cardModifier($grade, (int) $uc->level, $table, $l3, $l5);
             $isKnown = array_key_exists($uc->card_id, $known);
+            $second = null;
+            if ($secondCause) {
+                $grade2 = $this->gradeOf($uc->card_id, $secondCause);
+                $mod2 = CardMath::cardModifier($grade2, (int) $uc->level, $table, $l3, $l5);
+                $second = ['cause_id' => $secondCause, 'grade' => $grade2, 'modifier' => $mod2, 'known' => array_key_exists($uc->card_id, $knownSecond)];
+            }
+            $first = $true;
+            if ($second) {
+                $true = Complication::combine($first, $second['modifier']);
+                $isKnown = $isKnown && $second['known'];      // the sum is only shown when BOTH grades are learned
+            }
             $cards[] = [
+                'first_modifier' => $first, 'second' => $second,
                 'user_card_id' => $uc->id, 'card_id' => $uc->card_id, 'name' => $uc->card->name,
-                'known' => $isKnown, 'grade' => $grade, 'true_modifier' => $true,
+                'known' => $isKnown, 'grade' => $grade, 'true_modifier' => $true, 'branch' => $uc->card->branch,
                 'shown_modifier' => $isKnown ? $true : $unknownMod,
             ];
         }
@@ -163,7 +177,7 @@ class CardService
     {
         return array_map(fn ($c) => [
             'user_card_id' => $c['user_card_id'], 'card_id' => $c['card_id'], 'name' => $c['name'],
-            'known' => $c['known'], 'grade' => $c['known'] ? $c['grade'] : null, 'modifier' => $c['known'] ? $c['shown_modifier'] : null,
+            'known' => $c['known'], 'grade' => $c['known'] && !($c['second'] ?? null) ? $c['grade'] : null, 'modifier' => $c['known'] ? $c['shown_modifier'] : null,
         ], $evaluated);
     }
 
@@ -176,15 +190,19 @@ class CardService
         $cooldown = (int) Balance::get('card.cooldown', 2);
         $reveal = [];
         foreach ($evaluated as $c) {
-            $existing = CardKnowledge::where('user_id', $user->id)->where('card_id', $c['card_id'])->where('cause_id', $task->cause_id)->first();
-            if (!$existing) {
-                CardKnowledge::create(['user_id' => $user->id, 'card_id' => $c['card_id'], 'cause_id' => $task->cause_id, 'grade' => $c['grade']]);
+            // one lesson per cause: a complication teaches two grades at once
+            $lessons = [['cause_id' => (int) $task->cause_id, 'grade' => $c['grade'], 'modifier' => $c['first_modifier'] ?? $c['true_modifier']]];
+            if ($c['second'] ?? null) {
+                $lessons[] = ['cause_id' => $c['second']['cause_id'], 'grade' => $c['second']['grade'], 'modifier' => $c['second']['modifier']];
+            }
+            foreach ($lessons as $l) {
+                $row = CardKnowledge::firstOrCreate(['user_id' => $user->id, 'card_id' => $c['card_id'], 'cause_id' => $l['cause_id']], ['grade' => $l['grade']]);
+                $reveal[] = [
+                    'user_card_id' => $c['user_card_id'], 'card_id' => $c['card_id'], 'name' => $c['name'],
+                    'cause_id' => $l['cause_id'], 'grade' => $l['grade'], 'modifier' => $l['modifier'], 'new' => $row->wasRecentlyCreated,
+                ];
             }
             UserCard::where('id', $c['user_card_id'])->update(['cooldown_until' => CardMath::cooldownUntil($rollNumber, $cooldown)]);
-            $reveal[] = [
-                'user_card_id' => $c['user_card_id'], 'card_id' => $c['card_id'], 'name' => $c['name'],
-                'cause_id' => (int) $task->cause_id, 'grade' => $c['grade'], 'modifier' => $c['true_modifier'], 'new' => !$existing,
-            ];
         }
         return $reveal;
     }
@@ -214,7 +232,7 @@ class CardService
      * The player's hand as shown in the dice scene, for this task's cause.
      * 'known' tells whether the player has already learned how this card does against this cause.
      */
-    public function handView(User $user, Task $task): array
+    public function handView(User $user, Task $task, ?int $secondCause = null): array
     {
         $known = $this->knownSet($user, (int) $task->cause_id);
         $table = $this->gradeTable();
@@ -222,18 +240,23 @@ class CardService
         $l3 = (int) Balance::get('card.level3_bonus', 1);
         $l5 = (int) Balance::get('card.level5_bonus', 1);
 
-        return $this->hand($user)->map(function (UserCard $uc) use ($known, $table, $nextRoll, $l3, $l5, $task) {
-            $isKnown = array_key_exists($uc->card_id, $known);
+        $knownSecond = $secondCause ? $this->knownSet($user, $secondCause) : [];
+
+        return $this->hand($user)->map(function (UserCard $uc) use ($known, $knownSecond, $secondCause, $table, $nextRoll, $l3, $l5, $task) {
+            $isKnown = array_key_exists($uc->card_id, $known) && (!$secondCause || array_key_exists($uc->card_id, $knownSecond));
+            $mod = fn (string $grade) => CardMath::cardModifier($grade, (int) $uc->level, $table, $l3, $l5);
             return [
                 'user_card_id' => $uc->id, 'card_id' => $uc->card_id, 'name' => $uc->card->name, 'rarity' => $uc->card->rarity,
-                'icon' => $uc->card->icon, 'flavor' => $uc->card->flavor, 'hint_strong' => $uc->card->hint_strong,
+                'icon' => $uc->card->icon, 'flavor' => $uc->card->flavor, 'branch' => $uc->card->branch, 'hint_strong' => $uc->card->hint_strong,
                 'hint_weak' => $uc->card->hint_weak, 'level' => (int) $uc->level,
                 'available' => $this->isAvailable($uc, $nextRoll),
                 'cooldown_left' => max(0, (int) $uc->cooldown_until - $nextRoll + 1),
                 'known' => $isKnown,
                 // only a learned grade is ever sent
-                'grade' => $isKnown ? $known[$uc->card_id] : null,
-                'modifier' => $isKnown ? CardMath::cardModifier($known[$uc->card_id], (int) $uc->level, $table, $l3, $l5) : null,
+                'grade' => $isKnown && !$secondCause ? $known[$uc->card_id] : null,
+                'modifier' => !$isKnown ? null : ($secondCause
+                    ? Complication::combine($mod($known[$uc->card_id]), $mod($knownSecond[$uc->card_id]))
+                    : $mod($known[$uc->card_id])),
             ];
         })->values()->all();
     }

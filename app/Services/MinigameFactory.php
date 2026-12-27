@@ -16,7 +16,7 @@ use App\Support\SeededRandom;
  */
 class MinigameFactory
 {
-    public function __construct(private StatsService $stats, private DistractionScheduler $scheduler, private GearService $gear)
+    public function __construct(private StatsService $stats, private DistractionScheduler $scheduler, private GearService $gear, private DenService $den)
     {
     }
 
@@ -33,6 +33,11 @@ class MinigameFactory
         $params = MinigameConfig::where('minigame', $session->minigame)->where('difficulty', $difficulty)->firstOrFail()->params;
 
         $focusMax = max(1, $stats['focus_max'] + (int) Balance::get("band.$band.focus", 0));
+        // Comfy Chair: more Focus on the first task after free time (the block before this one is free)
+        $den = $this->den->bonuses($session->user);
+        if ($den['after_free_focus'] && $session->block?->dayPlanHasFreeBefore()) {
+            $focusMax += $den['after_free_focus'];
+        }
         $startCost = max(2, (int) Balance::get("size.{$task->size}.start_cost") - $stats['drive']);
         $focusNow = max(1, $focusMax - $startCost);
 
@@ -56,12 +61,37 @@ class MinigameFactory
             'sessionId' => $session->id, 'minigame' => $session->minigame, 'seed' => (int) $session->seed,
             'band' => $band, 'difficulty' => $difficulty, 'target_points' => $target, 'params' => $params,
             'focus_max' => $focusMax, 'focus_current' => $focusNow, 'start_cost' => $startCost,
-            'tools' => ['eraser' => $charges['eraser'] ?? 0, 'planner' => in_array('tool_planner', $tools, true)],
+            'tools' => ['eraser' => $charges['eraser'] ?? 0, 'planner' => $den['planner'] || in_array('tool_planner', $tools, true)],
         ] + $specific;
         $config['distractions'] = $this->scheduler->build($session->refresh(), $stats);
 
         $session->update(['config' => $config]);
         return $config;
+    }
+
+    /** The config of a club practice run: no dice, no Focus, no distractions. Built-in pairs only for Memory Match. */
+    public function practice(string $minigame, int $seed): array
+    {
+        $difficulty = $minigame === 'beat_click' ? 2 : 1;
+        $params = MinigameConfig::where('minigame', $minigame)->where('difficulty', $difficulty)->firstOrFail()->params;
+        $rng = new SeededRandom($seed ^ 0x0C10B);
+
+        $specific = match ($minigame) {
+            'focus_tuner' => [
+                'stages' => FocusTunerRules::stages(5, $params, $rng),
+                'steady_drain' => (float) Balance::get('focus_tuner.steady_drain', 35),
+                'steady_regen' => (float) Balance::get('focus_tuner.steady_regen', 20),
+                'miss_decay' => (float) Balance::get('focus_tuner.miss_decay', 0.5),
+            ],
+            'memory_match' => (function () use ($rng) {
+                $pairs = array_map(fn ($p) => [$p->text_a, $p->text_b], array_slice($this->shuffle(MemoryPair::whereNull('owner_id')->orderBy('id')->get()->all(), $rng), 0, 8));
+                $layout = MemoryMatchRules::layout($pairs, 0, $rng);
+                return ['pairs' => count($pairs), 'cols' => 4, 'cards' => $layout['cards'], 'locked' => []];
+            })(),
+            default => ['rounds' => 60, 'layout' => $this->beatClickLayout($seed, 60, $params)],
+        };
+
+        return ['minigame' => $minigame, 'seed' => $seed, 'params' => $params] + $specific;
     }
 
     /* ---------------------------------------------------------------- Beat Click */

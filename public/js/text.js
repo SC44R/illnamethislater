@@ -17,7 +17,7 @@ PQ.T = {
   },
 
   /* the room */
-  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS', bestiary: 'BESTIARY', explore: 'GO EXPLORING', shop: 'SHOP AND WORKSHOP', tree: 'SKILL TREE', den: 'DECORATE', phone: 'PHONE' },
+  spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS', bestiary: 'BESTIARY', explore: 'GO EXPLORING', shop: 'SHOP AND WORKSHOP', tree: 'SKILL TREE', den: 'DECORATE', phone: 'PHONE', club: 'CLUBS' },
   sleeping: 'SLEEPING...',
   hud: { focus: 'FOCUS', willpower: 'WILL', calm: 'CALM', drive: 'DRIVE', backlog: 'BACKLOG', xp: 'XP', coins: 'COINS', date: 'DATE', level: 'LV' },
   hudTip: {
@@ -35,6 +35,7 @@ PQ.T = {
 
   /* planner */
   planner: {
+    forecast: "TOMORROW'S FORECAST", forecastHint: 'Distractions you are most likely to meet. Beat one to learn its name.', unknownOne: '???',
     title: 'PLANNER', back: 'BACK', today: 'TODAY', backlog: 'BACKLOG',
     hint: 'Put a task in a block, then press START.',
     block: 'BLOCK', kindTask: 'TASK', kindFree: 'FREE', kindTip: 'Press to switch between TASK and FREE time',
@@ -62,7 +63,7 @@ PQ.T = {
     playCards: 'PLAY CARDS (OPTIONAL)',
     cardsHint: (n) => 'Pick up to ' + n + ' cards to improve your odds. Picking them in the order STARTING, SUSTAINING, RECOVERING gives a chain bonus. "?" means you have not tested that card on this kind of task yet. A played card rests for 2 rolls.',
     noCards: 'You have no cards in your hand. Open CARDS in the room to choose some.',
-    cause: 'WHY YOU PUT IT OFF', learned: 'WHAT YOU LEARNED',
+    cause: 'WHY YOU PUT IT OFF', complication: 'COMPLICATION:', complicationHint: 'A second reason today! Each card now counts the average of how it does against both.', learned: 'WHAT YOU LEARNED',
     reveal: (g) => g,
     newGrade: 'NEW!', game: 'GAME',
   },
@@ -150,6 +151,7 @@ PQ.T = {
     max_upgrade: 'ALREADY AT MAX UPGRADE', not_enough_coins: 'NOT ENOUGH COINS', not_enough_extras: 'NOT ENOUGH SPARE COPIES',
     cannot_fuse_rare: 'RARE CANNOT BE FUSED', not_enough_shards: 'NOT ENOUGH SHARDS', not_in_stock: 'NOT IN THE SHOP TODAY',
     already_bought: 'ALREADY BOUGHT', no_tool_charges: 'NO TOOL USES LEFT', nothing_to_undo: 'NOTHING TO UNDO YET',
+    bad_club: 'UNKNOWN CLUB', practice_cap: 'NO MORE PRACTICE TODAY', practice_not_running: 'THAT RUN IS OVER', practice_expired: 'THAT RUN TOOK TOO LONG',
     player_not_found: 'NO PLAYER WITH THAT EMAIL', cannot_befriend_self: 'THAT IS YOU', already_friends: 'ALREADY BUDDIES',
     already_requested: 'ALREADY ASKED', request_not_found: 'REQUEST NOT FOUND', not_friends: 'ONLY BUDDIES CAN CHEER', already_cheered: 'ALREADY CHEERED TODAY', bad_icon: 'UNKNOWN CHEER',
     den_not_owned: 'YOU DO NOT HAVE THAT ITEM', slot_taken: 'THAT SLOT IS TAKEN',
@@ -181,6 +183,15 @@ PQ.T = {
     unknown: 'NOT TESTED YET', noCards: 'No cards yet.',
     deck: 'MY MEMORY PAIRS', deckHint: 'Add your own pairs, for example a word and its meaning. Memory Match uses your pairs first.',
     sideA: 'Side A (a word)', sideB: 'Side B (its match)', addPair: 'ADD PAIR', noPairs: 'No pairs yet.', pairAdded: 'PAIR ADDED', remove2: 'DELETE',
+  },
+  /* Sprint 4: clubs */
+  club: {
+    title: 'CLUB ROOM', hint: 'A practice run lasts 30 seconds and uses one free-time block. A medal gives skill points. No XP, no Focus, no distractions.',
+    left: (n) => n + (n === 1 ? ' RUN LEFT TODAY' : ' RUNS LEFT TODAY'), locked: (n) => 'THE CLUB ROOM OPENS AT LEVEL ' + n,
+    name: { beat_click: 'RHYTHM CLUB', focus_tuner: 'RADIO CLUB', memory_match: 'MEMORY CLUB' },
+    unit: { beat_click: 'POINTS', focus_tuner: 'STAGES', memory_match: 'PAIRS' },
+    start: 'PRACTICE', best: (n) => 'BEST: ' + n, time: (n) => 'TIME ' + n, done: 'TIME IS UP!', score: (n, u) => 'SCORE: ' + n + ' ' + u,
+    medal: { bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', none: 'NO MEDAL THIS TIME' }, gained: (n) => '+' + n + ' SKILL ' + (n === 1 ? 'POINT' : 'POINTS'), ok: 'CONTINUE',
   },
   /* Sprint 4: phone */
   buddy: {

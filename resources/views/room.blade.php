@@ -61,6 +61,7 @@
   <script src="{{ asset('js/skilltree.js') }}"></script>
   <script src="{{ asset('js/den.js') }}"></script>
   <script src="{{ asset('js/phone.js') }}"></script>
+  <script src="{{ asset('js/club.js') }}"></script>
   <script src="{{ asset('js/planner.js') }}"></script>
   <script src="{{ asset('js/session.js') }}"></script>
   <script src="{{ asset('js/room.js') }}"></script>

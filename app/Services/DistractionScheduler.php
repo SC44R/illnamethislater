@@ -5,13 +5,49 @@ namespace App\Services;
 use App\Models\Distraction;
 use App\Models\SessionDistractionEvent;
 use App\Models\TaskSession;
+use App\Models\User;
 use App\Support\Balance;
 use App\Support\DistractionPlanner;
 use App\Support\SeededRandom;
+use Illuminate\Support\Collection;
 
 /** Decides how many distractions a session gets, when they appear and which ones. */
 class DistractionScheduler
 {
+    /** The distractions this player can meet: enabled (built so far) and allowed for the level. */
+    public function pool(User $user): Collection
+    {
+        $maxTier = DistractionPlanner::maxTier((int) $user->level, [
+            1 => (int) Balance::get('tier.1.min_level', 1),
+            2 => (int) Balance::get('tier.2.min_level', 2),
+            3 => (int) Balance::get('tier.3.min_level', 4),
+        ]);
+        $pool = Distraction::where('enabled', true)->where('tier', '<=', $maxTier)->orderBy('id')->get();
+        if ($pool->isEmpty()) {
+            $pool = Distraction::where('enabled', true)->orderBy('tier')->orderBy('id')->get();
+        }
+        return $pool;
+    }
+
+    /** How likely each one is, relative to the others. The forecast uses the same numbers. */
+    public function weights(User $user, Collection $pool, int $blockIndex): array
+    {
+        // a type's weak tags come up more often, screens come up more in the evening blocks
+        $weak = $user->type?->weak_tags ?? [];
+        $evening = $blockIndex >= 3;
+
+        return $pool->map(function ($d) use ($weak, $evening) {
+            $w = 1.0;
+            if (in_array($d->tag, $weak, true)) {
+                $w *= 1.5;
+            }
+            if ($evening && $d->tag === 'SCREEN') {
+                $w *= 1.3;
+            }
+            return $w;
+        })->all();
+    }
+
     /** Creates the events in the database and returns them as arrays for the browser. */
     public function build(TaskSession $session, array $stats): array
     {
@@ -34,31 +70,8 @@ class DistractionScheduler
             $rng
         );
 
-        $maxTier = DistractionPlanner::maxTier((int) $user->level, [
-            1 => (int) Balance::get('tier.1.min_level', 1),
-            2 => (int) Balance::get('tier.2.min_level', 2),
-            3 => (int) Balance::get('tier.3.min_level', 4),
-        ]);
-
-        // Only distractions that are enabled (built so far) and allowed for this level.
-        $pool = Distraction::where('enabled', true)->where('tier', '<=', $maxTier)->orderBy('id')->get();
-        if ($pool->isEmpty()) {
-            $pool = Distraction::where('enabled', true)->orderBy('tier')->orderBy('id')->get();
-        }
-
-        // Weights: a type's weak tags come up more often, screens come up more in the evening blocks.
-        $weak = $user->type?->weak_tags ?? [];
-        $evening = $session->block_index >= 3;
-        $weights = $pool->map(function ($d) use ($weak, $evening) {
-            $w = 1.0;
-            if (in_array($d->tag, $weak, true)) {
-                $w *= 1.5;
-            }
-            if ($evening && $d->tag === 'SCREEN') {
-                $w *= 1.3;
-            }
-            return $w;
-        })->all();
+        $pool = $this->pool($user);
+        $weights = $this->weights($user, $pool, (int) $session->block_index);
 
         $events = [];
         foreach ($positions as $position) {

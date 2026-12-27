@@ -136,7 +136,7 @@ b { font-weight: normal; }
 .seg.slip { background: #d86a6a; } .seg.hard { background: #f0a460; } .seg.normal { background: #f0dc7a; }
 .seg.easy { background: #a8dda8; } .seg.flow { background: #4cc0c0; }
 .desk { position: relative; width: 256px; height: 150px; }
-.tray { position: absolute; bottom: 0; left: 0; width: 256px; image-rendering: pixelated; }
+img.tray { position: absolute; bottom: 0; left: 0; width: 256px; image-rendering: pixelated; }
 .dieb { position: absolute; left: 64px; top: 0; width: 128px; height: 128px; padding: 0; border: 0; background: none; }
 .die { width: 128px; height: 128px; image-rendering: pixelated; animation: hint 1.6s ease-in-out infinite; }
 .die.tumble { animation: tumble .45s linear infinite; }
@@ -392,7 +392,7 @@ b { font-weight: normal; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 8px; }
 .leg { display: inline-flex; align-items: center; gap: 4px; } .leg i { width: 10px; height: 10px; display: inline-block; }
 .leg.slip i { background: #d86a6a; } .leg.hard i { background: #f0a460; } .leg.normal i { background: #f0dc7a; } .leg.easy i { background: #a8dda8; } .leg.flow i { background: #4cc0c0; }
-.tray { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+div.tray { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .tray.locked { pointer-events: none; opacity: .8; }
 .trayitem { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 128px; }
 .trayitem .cm { font-size: 12px; color: var(--gold); }
@@ -565,3 +565,23 @@ b { font-weight: normal; }
 .spot.ringing { animation: ring .5s ease-in-out infinite; }
 @keyframes ring { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 @media (prefers-reduced-motion: reduce) { .spot.ringing { animation: none; } }
+
+/* ---------------------------------------------------------------- club practice */
+.panel.club:not(.game) { width: min(680px, 96vw); display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+.panel.game.club { width: min(640px, 96vw); }
+.clubpic { width: 256px; max-width: 100%; align-self: center; image-rendering: pixelated; }
+.medals { display: flex; gap: 10px; justify-content: center; font-size: 8px; }
+.medals span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.faded { opacity: .35; filter: grayscale(.8); }
+.medal-big { width: 96px; height: 96px; align-self: center; image-rendering: pixelated; }
+.clock { color: var(--gold); }
+
+/* ---------------------------------------------------------------- forecast and complications */
+.forecast { display: flex; flex-direction: column; gap: 6px; align-items: center; border: 2px dashed var(--violet); padding: 8px; margin-bottom: 10px; }
+.fc { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 100px; font-size: 8px; }
+.fcpic { width: 40px; height: 40px; image-rendering: pixelated; }
+.fcpic.shadow { filter: brightness(0) invert(.35); }
+.complication { display: flex; gap: 10px; align-items: center; justify-content: center; border: 3px solid var(--warn); padding: 6px 10px; }
+.complication b { color: var(--warn); font-size: 9px; }
+/* the dice scene scrolls instead of squashing its parts (the die used to cover the cards on short screens) */
+.panel.roll > * { flex-shrink: 0; }

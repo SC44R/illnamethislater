@@ -51,7 +51,7 @@ PQ.explore = (function () {
           ? PQ.btn('ui/icon_play.png', E.go, () => { if (ok) go(a.code); }, ok ? 'ok' : 'dis')
           : h('div', { class: 'alock' }, icon('ui/icon_lock.png', 'ic-s'), h('span', { class: 'lbl' }, E.locked(a.level))));
     });
-    root.replaceChildren(
+    root.replaceChildren(...[
       h('div', { class: 'bar' },
         PQ.btn('ui/icon_back.png', E.back, () => PQ.room.leavePanel()),
         h('span', { class: 'ptitle' }, E.title)),
@@ -61,7 +61,8 @@ PQ.explore = (function () {
         h('span', { class: 'num' }, h('b', {}, E.pity(ex.pity, ex.pity_after)))),
       free === 0 ? PQ.say('hint warn', E.none) : null,
       h('div', { class: 'areas' }, cards),
-      found ? foundBox() : null);
+      found ? foundBox() : null,
+    ].filter(Boolean));
   }
 
   return { open, close, render };

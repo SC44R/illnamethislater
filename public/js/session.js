@@ -10,8 +10,11 @@ PQ.session = (function () {
 
   /** The list "card, grade, bonus" that shows what played cards taught the player. */
   function learnedList(list) {
+    const causes = PQ.room.state.causes || [];
+    const two = new Set(list.map((x) => x.cause_id)).size > 1;       // a complication: say which cause each grade is for
+    const causeName = (id) => (causes.find((c) => c.id === id) || {}).name || '';
     return h('div', { class: 'learned' }, list.map((x) => h('div', { class: 'lrow' },
-      PQ.cards.badge(x.grade), h('span', { class: 'lname' }, x.name),
+      PQ.cards.badge(x.grade), h('span', { class: 'lname' }, two ? x.name + ' / ' + causeName(x.cause_id) : x.name),
       h('b', { class: 'lmod ' + (x.modifier > 0 ? 'plus' : x.modifier < 0 ? 'minus' : '') }, (x.modifier > 0 ? '+' : '') + x.modifier),
       x.new ? h('span', { class: 'newtag' }, T.dice.newGrade) : null)));
   }
@@ -24,6 +27,12 @@ PQ.session = (function () {
     PQ.room.hideRoomUI();
     PQ.room.go(512, 286, 1, 0.8);
     rollScene(r.data);
+  }
+
+  /** The second cause of this attempt, if the server drew one. */
+  function complicationBox(c) {
+    return c ? h('div', { class: 'complication pop' }, icon('causes/' + c.icon, 'cause', c.name),
+      h('div', {}, h('b', {}, T.dice.complication + ' ' + c.name), PQ.say('hint', T.dice.complicationHint))) : null;
   }
 
   function rollScene(data) {
@@ -84,6 +93,7 @@ PQ.session = (function () {
       h('div', { class: 'whyrow' },
         cause ? h('span', { class: 'why' }, icon('causes/' + cause.icon, 'cause', cause.name), h('span', { class: 'lbl' }, D.cause), h('b', {}, cause.name)) : null,
         h('span', { class: 'mgtag' }, h('span', { class: 'lbl' }, D.game), h('b', {}, T.minigame[data.minigame] || ''))),
+      complicationBox(S.causes.find((c) => c.id === data.complication_cause_id)),
       oddsBox,
       h('div', { class: 'sect' }, D.playCards),
       PQ.say('hint', data.hand.length ? D.cardsHint(data.max_play) : D.noCards),

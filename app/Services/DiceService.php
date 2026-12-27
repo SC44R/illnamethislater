@@ -62,9 +62,9 @@ class DiceService
      * Odds shown before the roll. Cards the player has not tested yet count as an average (+1), and
      * the answer never contains a grade the player has not learned.
      */
-    public function preview(User $user, ?Task $task = null, array $cardIds = []): array
+    public function preview(User $user, ?Task $task = null, array $cardIds = [], ?int $secondCause = null): array
     {
-        $evaluated = ($task && $cardIds) ? $this->cards->evaluate($user, $task, $cardIds) : [];
+        $evaluated = ($task && $cardIds) ? $this->cards->evaluate($user, $task, $cardIds, $secondCause) : [];
         $shownTotal = array_sum(array_column($evaluated, 'shown_modifier'));
 
         $mods = $this->modifiers($user, $this->stats->compute($user), $shownTotal, $evaluated, $task);
@@ -80,7 +80,7 @@ class DiceService
     public function roll(TaskSession $session, array $cardIds = []): array
     {
         $user = $session->user;
-        $evaluated = $cardIds ? $this->cards->evaluate($user, $session->task, $cardIds) : [];
+        $evaluated = $cardIds ? $this->cards->evaluate($user, $session->task, $cardIds, $session->complication_cause_id) : [];
         $trueTotal = array_sum(array_column($evaluated, 'true_modifier'));      // the real effect, with hidden grades
 
         $mods = $this->modifiers($user, $this->stats->compute($user), $trueTotal, $evaluated, $session->task);

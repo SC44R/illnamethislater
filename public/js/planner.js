@@ -27,6 +27,18 @@ PQ.planner = (function () {
     return { title: '', type: 'practice', size: 'small', difficulty: 1, due_date: d.toISOString().slice(0, 10), cause_id: null, minigame: null };
   }
 
+  /** The likely distractions of tomorrow (the server works them out from the same weights it draws with). */
+  function forecastBox() {
+    const list = S().forecast || [], P = T().planner;
+    if (!list.length) return null;
+    return h('div', { class: 'forecast' },
+      h('div', { class: 'sect' }, P.forecast),
+      h('div', { class: 'cheerrow' }, list.map((f) => h('div', { class: 'fc' },
+        icon('distractions/' + f.icon, 'fcpic' + (f.name ? '' : ' shadow'), f.name || f.tag),
+        h('b', {}, f.name || P.unknownOne), h('span', { class: 'lbl' }, f.tag + ' ' + f.percent + '%')))),
+      PQ.say('hint', P.forecastHint));
+  }
+
   function render() {
     if (!root) return;
     const st = S(), P = T().planner;
@@ -41,6 +53,7 @@ PQ.planner = (function () {
       PQ.say('hint', P.hint),
       st.backlog && st.backlog.penalty > 0 ? PQ.say('hint warn', P.backlogEffects(st.backlog.effects)) : PQ.say('hint good', P.backlogNone),
       h('div', { class: 'blocks' }, st.plan.blocks.map(blockCard)),
+      forecastBox(),
       picking ? picker() : null,
       h('div', { class: 'inbox' },
         h('div', { class: 'inbox-head' },

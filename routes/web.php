@@ -12,6 +12,7 @@ use App\Http\Controllers\SkillTreeController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Controllers\HandController;
 use App\Http\Controllers\PlannerController;
+use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TaskController;
@@ -46,6 +47,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/buddy/request', [BuddyController::class, 'request'])->middleware('throttle:20,1');
     Route::post('/buddy/respond', [BuddyController::class, 'respond']);
     Route::post('/buddy/cheer', [BuddyController::class, 'cheer']);
+    Route::post('/practice/start', [PracticeController::class, 'start']);
+    Route::post('/practice/{id}/finish', [PracticeController::class, 'finish'])->whereNumber('id');
     Route::post('/den/place', [DenController::class, 'place']);
     Route::post('/den/remove', [DenController::class, 'remove']);
     Route::post('/skills/level', [SkillTreeController::class, 'levelUp']);
@@ -98,6 +101,11 @@ if (app()->isLocal()) {
         // The next Fate Roll shows this number (for example /dev/d20/20 for Flow).
         Route::get('/dev/d20/{n}', function (int $n) {
             session(['dev_d20' => max(1, min(20, $n))]);
+            return redirect('/');
+        });
+        // Sets how often a task reveals a second cause (/dev/complication/100 = always).
+        Route::get('/dev/complication/{n}', function (int $n) {
+            \Illuminate\Support\Facades\DB::table('balance_config')->updateOrInsert(['config_key' => 'complication.chance'], ['config_value' => (string) max(0, min(100, $n))]);
             return redirect('/');
         });
         Route::get('/dev/den', function () {

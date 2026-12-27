@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Exceptions\GameRuleException;
+use App\Models\Cause;
 use App\Models\TaskSession;
 use App\Models\TimeBlock;
 use App\Models\User;
 use App\Support\Balance;
 use App\Support\BeatClickRules;
+use App\Support\Complication;
 use App\Support\FocusTunerRules;
 use App\Support\MemoryMatchRules;
 use App\Support\Rewards;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 /** Creates sessions, applies round results and finishes sessions. */
 class MinigameService
 {
-    public function __construct(private PlannerService $planner, private RewardService $rewards)
+    public function __construct(private PlannerService $planner, private RewardService $rewards, private DenService $den)
     {
     }
 
@@ -39,13 +41,18 @@ class MinigameService
             throw new GameRuleException('task_not_available');
         }
 
+        $date = $this->planner->gameDate($user)->toDateString();
+        $complication = Complication::pick($user->id, $block->task->id, $date, (int) Balance::get('complication.chance', 25),
+            Cause::where('id', '!=', $block->task->cause_id)->orderBy('id')->pluck('id')->all());
+
         return TaskSession::create([
+            'complication_cause_id' => $complication,
             'user_id' => $user->id,
             'task_id' => $block->task->id,
             'time_block_id' => $block->id,
             'minigame' => $block->task->minigame,
             'seed' => random_int(1, 2147483647),
-            'game_date' => $this->planner->gameDate($user)->toDateString(),
+            'game_date' => $date,
             'block_index' => $blockIndex,
             'state' => 'prep',
         ]);
@@ -127,6 +134,7 @@ class MinigameService
                     'star2' => (float) Balance::get('xp.star2', 1.15), 'star3' => (float) Balance::get('xp.star3', 1.3),
                 ]);
                 $coins = Rewards::coins($xp);
+                $xp = $this->den->boostXp($session->user, $xp);        // Bookshelf: more XP, coins stay the same
                 $task->update(['status' => 'done', 'completed_at' => now()]);
             } else {
                 $stars = 0;

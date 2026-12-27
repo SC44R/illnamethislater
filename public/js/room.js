@@ -81,6 +81,7 @@ PQ.room = (function () {
     { key: 'tree', x: 640, y: 150, icon: 'ui/hotspot_tree.png', label: PQ.T.spot.tree, action: () => openPanel(640, 170, 2.2, PQ.tree) },
     { key: 'den', x: 890, y: 560, icon: 'ui/hotspot_den.png', label: PQ.T.spot.den, action: openDen },
     { key: 'phone', x: 420, y: 395, icon: 'ui/hotspot_phone.png', label: PQ.T.spot.phone, action: () => openPanel(420, 400, 2.4, PQ.phone) },
+    { key: 'club', x: 935, y: 300, icon: 'ui/hotspot_club.png', label: PQ.T.spot.club, action: () => openPanel(830, 320, 1.6, PQ.club) },
     { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop) },
   ];
   SPOTS.forEach((s) => {
@@ -115,7 +116,7 @@ PQ.room = (function () {
     go(x, y, zoom, 1.1);
     setTimeout(() => mod.open(), 950);
   }
-  R.leavePanel = function () { PQ.bestiary.close(); PQ.explore.close(); PQ.shop.close(); PQ.tree.close(); PQ.den.close(); PQ.phone.close(); R.showRoom(); };
+  R.leavePanel = function () { PQ.bestiary.close(); PQ.explore.close(); PQ.shop.close(); PQ.tree.close(); PQ.den.close(); PQ.phone.close(); PQ.club.close(); R.showRoom(); };
 
   function openDen() {
     R.hideRoomUI(); R.mode = 'zoom';
