@@ -10,6 +10,10 @@ use App\Support\BacklogMath;
 /** Counts pending and overdue tasks and turns them into the backlog penalty (see BacklogMath). */
 class BacklogService
 {
+    public function __construct(private DenService $den)
+    {
+    }
+
     public function counts(User $user): array
     {
         $rows = Task::where('user_id', $user->id)
@@ -25,7 +29,8 @@ class BacklogService
     {
         $calm ??= (int) ($user->type?->base_calm ?? 0);
         $c = $this->counts($user);
-        return BacklogMath::penalty($c['pending'], $c['overdue'], $calm, (int) Balance::get('backlog.cap', 10));
+        $penalty = BacklogMath::penalty($c['pending'], $c['overdue'], $calm, (int) Balance::get('backlog.cap', 10));
+        return max(0, $penalty - $this->den->bonuses($user)['backlog_reduction']);   // the Tidy Desk
     }
 
     /**
@@ -36,7 +41,7 @@ class BacklogService
     {
         $calm ??= (int) ($user->type?->base_calm ?? 0);
         $c = $this->counts($user);
-        $penalty = BacklogMath::penalty($c['pending'], $c['overdue'], $calm, (int) Balance::get('backlog.cap', 10));
+        $penalty = $this->penalty($user, $calm);
 
         return [
             'pending' => $c['pending'], 'overdue' => $c['overdue'], 'weight' => $c['pending'] + 2 * $c['overdue'],

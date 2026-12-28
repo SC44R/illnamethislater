@@ -20,4 +20,10 @@ class TimeBlock extends Model
     {
         return $this->belongsTo(Task::class);
     }
+
+    /** Is the block just before this one (same day) free time? */
+    public function dayPlanHasFreeBefore(): bool
+    {
+        return self::where('day_plan_id', $this->day_plan_id)->where('block_index', $this->block_index - 1)->where('kind', 'free')->exists();
+    }
 }

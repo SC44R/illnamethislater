@@ -80,7 +80,7 @@ PQ.planner = (function () {
         t.status === 'pending' || t.status === 'overdue' ? icon('ui/icon_warn.png', 'mark') : null),
       h('div', { class: 'chip-meta' },
         h('span', { class: 'meta' }, T().taskType[t.type]),
-        h('span', { class: 'meta game' }, T().minigame[t.minigame] || ''),
+        h('span', { class: 'meta mgame' }, T().minigame[t.minigame] || ''),
         h('span', { class: 'meta' }, PQ.pips(sizeN), ' ', T().size[t.size]),
         h('span', { class: 'meta' }, PQ.stars(t.difficulty), ' ', T().diff[t.difficulty]),
         h('span', { class: 'meta due' }, P.due + ' ' + t.due_date.slice(5)),

@@ -69,7 +69,7 @@ PQ.cards = (function () {
       h('div', { class: 'bar' },
         PQ.btn('ui/icon_back.png', C.back, () => PQ.room.leaveCards()),
         h('span', { class: 'ptitle' }, C.title),
-        h('span', { class: 'stat-pair' }, icon('cards/icon_hand.png', 'ic-s'), h('span', { class: 'lbl' }, C.hand), h('b', {}, C.slots(handIds.length, slots)))),
+        h('span', { class: 'stat-pair' }, icon('ui/icon_hand.png', 'ic-s'), h('span', { class: 'lbl' }, C.hand), h('b', {}, C.slots(handIds.length, slots)))),
       PQ.say('hint', C.handHint),
       handRow,
       h('div', { class: 'sect' }, C.all),
