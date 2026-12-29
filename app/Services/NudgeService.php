@@ -106,6 +106,10 @@ class NudgeService
 
         return DB::transaction(function () use ($user, $friend, $icon, $taskId, $date) {
             if (Nudge::where(['from_user_id' => $user->id, 'to_user_id' => $friend->id, 'task_id' => $taskId])->whereDate('game_date', $date)->exists()) {
+                // The daily limit must not trap an IOU: pay it back, but give no second buff.
+                if (Iou::where('user_id', $user->id)->where('friend_id', $friend->id)->whereNull('cleared_at')->update(['cleared_at' => now()])) {
+                    return ['ok' => true, 'iou_cleared' => true];
+                }
                 throw new GameRuleException('already_cheered');
             }
             try {

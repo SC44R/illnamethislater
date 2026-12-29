@@ -47,7 +47,7 @@ PQ.phone = (function () {
         f.you_owe ? h('div', { class: 'owetag' }, icon('ui/icon_iou.png', 'ic-s'), B.owe) : null,
         h('div', { class: 'cheerrow' },
           f.tasks.map((t) => button(B.block(t.block) + ' ' + T().taskType[t.type], t.cheered, t.id)),
-          button(B.forYou, f.cheered, null))));
+          button(B.forYou, f.cheered && !f.you_owe, null))));
   }
 
   function render() {

@@ -130,6 +130,16 @@ class Sprint4BuddyTest extends TestCase
         $this->assertSame(0, $this->mod($this->user, $next, 'iou'));
     }
 
+    public function test_an_iou_can_be_paid_back_after_todays_cheer_was_already_sent(): void
+    {
+        $this->befriend();
+        $send = fn () => $this->actingAs($this->user)->postJson('/buddy/cheer', ['friend_id' => $this->friend->id, 'icon' => 'heart']);
+        $send()->assertOk();
+        app(NudgeService::class)->owe($this->user, $this->friend);
+        $send()->assertOk()->assertJson(['iou_cleared' => true]);
+        $send()->assertStatus(422)->assertJson(['error' => 'already_cheered']);
+    }
+
     public function test_friends_never_see_task_titles(): void
     {
         $this->befriend();
