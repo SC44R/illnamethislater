@@ -129,9 +129,11 @@ class NudgeService
     /** The unused Encouraged buff that fits this task, if any. Cheers never stack. */
     public function buffFor(User $user, ?Task $task): ?Buff
     {
+        $live = Task::where('user_id', $user->id)->whereIn('status', ['open', 'pending', 'overdue'])->pluck('id');
+
         return Buff::where('user_id', $user->id)->whereNull('used_at')
-            ->whereIn('task_id', $task ? [0, $task->id] : [0])
-            ->orderByDesc('task_id')->orderBy('id')->first();
+            ->where(fn ($q) => $q->whereIn('task_id', $task ? [0, $task->id] : [0])->orWhereNotIn('task_id', $live))
+            ->orderByRaw('task_id = ? desc', [$task?->id ?? 0])->orderBy('id')->first();
     }
 
     public function useBuff(int $buffId): void
@@ -188,7 +190,8 @@ class NudgeService
         $waiting = Buff::where('user_id', $user->id)->whereNull('used_at')->orderByDesc('id')->limit(10)->get();
         $nudges = Nudge::whereIn('id', $waiting->pluck('nudge_id'))->get()->keyBy('id');
         $names = User::whereIn('id', $nudges->pluck('from_user_id'))->pluck('name', 'id');
-        $titles = Task::where('user_id', $user->id)->whereIn('id', $waiting->pluck('task_id'))->pluck('title', 'id');
+        $titles = Task::where('user_id', $user->id)->whereIn('status', ['open', 'pending', 'overdue'])
+            ->whereIn('id', $waiting->pluck('task_id'))->pluck('title', 'id');
 
         return [
             'icons' => self::ICONS,
