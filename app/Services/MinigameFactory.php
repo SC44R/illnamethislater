@@ -44,7 +44,7 @@ class MinigameFactory
         // The part that is different for each minigame
         [$target, $specific] = match ($session->minigame) {
             'focus_tuner' => $this->focusTuner($session, $task->size, $params),
-            'memory_match' => $this->memoryMatch($session, $task->size, $params),
+            'memory_match' => $this->memoryMatch($session, (int) $task->difficulty, $params),
             default => $this->beatClick($session, $task->size, $params),
         };
 
@@ -143,10 +143,11 @@ class MinigameFactory
     }
 
     /* ---------------------------------------------------------------- Memory Match */
-    private function memoryMatch(TaskSession $session, string $size, array $params): array
+    private function memoryMatch(TaskSession $session, int $taskDifficulty, array $params): array
     {
-        $pairCount = (int) Balance::get("size.$size.pairs");
-        $cols = (int) Balance::get("size.$size.cols");
+        // The board follows the task's own difficulty, not the dice. Odd boards (3x3, 5x5) leave the middle tile free.
+        $cols = (int) Balance::get("memory.grid.$taskDifficulty");
+        $pairCount = intdiv($cols * $cols, 2);
         $target = $pairCount * (int) Balance::get('memory.pair_points', 10);
         $rng = new SeededRandom(((int) $session->seed) ^ 0x3E30C0DE);
 

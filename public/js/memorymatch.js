@@ -31,10 +31,14 @@ PQ.MemoryMatch = class {
   build() {
     const h = PQ.h;
     this.els = {};
-    const grid = h('div', { class: 'mm-grid', style: `grid-template-columns:repeat(${this.cfg.cols},1fr)` });
+    const cols = this.cfg.cols, rows = Math.ceil(this.cards.length / cols);
+    const grid = h('div', { class: 'mm-grid', style: `--cols:${cols};--rows:${rows}` });
+    // An odd board (3x3, 5x5) has one tile more than it has cards: the middle one stays free.
+    const middle = this.cards.length < cols * rows ? Math.floor(cols * rows / 2) : -1;
+    if (middle >= 0) grid.append(h('div', { class: 'mm-free', style: `order:${middle}`, 'aria-hidden': 'true' }));
     this.cards.forEach((c, i) => {
       const long = c.text.length > 14 ? ' long' : '';
-      const el = h('button', { type: 'button', class: 'mm-card' + (this.locked.has(c.id) ? ' locked' : ''), 'data-id': c.id, style: `order:${i}`, 'aria-label': '#' + (i + 1) },
+      const el = h('button', { type: 'button', class: 'mm-card' + (this.locked.has(c.id) ? ' locked' : ''), 'data-id': c.id, style: `order:${middle >= 0 && i >= middle ? i + 1 : i}`, 'aria-label': '#' + (i + 1) },
         h('span', { class: 'mm-back' }, PQ.icon('cards/memory_back.png', 'mmb'), PQ.icon('ui/icon_lock.png', 'mm-lock')),
         h('span', { class: 'mm-face' + long }, c.text));
       this.els[c.id] = el;

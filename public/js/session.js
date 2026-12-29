@@ -209,7 +209,7 @@ PQ.session = (function () {
     const Game = GAMES[kind]();
     const game = new Game(PQ.$('.bc-root', area), cfg, {
       onFrame: () => {
-        if (popupOpen || ended) return;
+        if (popupOpen || ended || PQ.upright()) return;
         // Focus Tuner and Memory Match also give a smoother estimate, so distractions can land in the middle of a stage
         const now = Math.max(progress, game.progressEstimate ? game.progressEstimate() : 0);
         const ev = events[nextEvent];
@@ -227,9 +227,14 @@ PQ.session = (function () {
       },
     });
     game.start();
+    // The game waits while a phone is upright (the "turn your phone" screen covers it).
+    const turned = () => { if (ended || popupOpen) return; if (PQ.upright()) game.pause(); else game.resume(); };
+    PQ.uprightQuery.addEventListener('change', turned);
+    turned();
 
     function finish(summary) {
       ended = true;
+      PQ.uprightQuery.removeEventListener('change', turned);
       game.destroy();
       PQ.$('#popup') && PQ.$('#popup').remove();
       root.remove();
@@ -238,6 +243,7 @@ PQ.session = (function () {
 
     async function quit() {
       ended = true;
+      PQ.uprightQuery.removeEventListener('change', turned);
       game.destroy();
       PQ.$('#popup') && PQ.$('#popup').remove();
       root.remove();
@@ -273,11 +279,11 @@ PQ.session = (function () {
         if (fresh) PQ.toast('ui/icon_check.png', fresh.name + ': ' + fresh.tip);
         popup.remove();
         popupOpen = false;
-        if (!r.ok) { game.resume(); return; }
+        if (!r.ok) { turned(); return; }
         hud(r.data.session);
         if (r.data.result === 'failed' && !r.data.session.finished) PQ.effects.apply(r.data.effect, root, game);
         if (r.data.session.finished) { finish(r.data.session); return; }
-        game.resume();
+        turned();
       });
     }
   }

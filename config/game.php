@@ -16,10 +16,10 @@ return [
         'safe_first_roll' => 0,   // 1 = the first roll of the day cannot be a natural-1 Slip
     ],
     'size' => [
-        // rounds = Beat Click hits, stages = Focus Tuner stages, pairs = Memory Match pairs
-        'small'  => ['rounds' => 6,  'stages' => 2, 'pairs' => 6,  'cols' => 4, 'distractions' => 2, 'xp' => 20, 'start_cost' => 10],
-        'medium' => ['rounds' => 10, 'stages' => 3, 'pairs' => 10, 'cols' => 5, 'distractions' => 4, 'xp' => 35, 'start_cost' => 15],
-        'large'  => ['rounds' => 15, 'stages' => 5, 'pairs' => 15, 'cols' => 6, 'distractions' => 6, 'xp' => 60, 'start_cost' => 20],
+        // rounds = Beat Click hits, stages = Focus Tuner stages
+        'small'  => ['rounds' => 6,  'stages' => 2, 'distractions' => 2, 'xp' => 20, 'start_cost' => 10],
+        'medium' => ['rounds' => 10, 'stages' => 3, 'distractions' => 4, 'xp' => 35, 'start_cost' => 15],
+        'large'  => ['rounds' => 15, 'stages' => 5, 'distractions' => 6, 'xp' => 60, 'start_cost' => 20],
     ],
     'tier' => [
         1 => ['window' => 3000, 'damage' => 4,  'min_level' => 1],
@@ -85,5 +85,6 @@ return [
         'recovering_pity_after' => 1,           // Soft Landing: the Lucky Break bonus after this many Slips
     ],
     'tools' => ['eraser_charges' => 1],
-    'memory' => ['pair_points' => 10, 'budget_3_stars' => 2, 'budget_2_stars' => 3, 'max_custom_pairs' => 40],
+    'memory' => ['pair_points' => 10, 'budget_3_stars' => 2, 'budget_2_stars' => 3, 'max_custom_pairs' => 40,
+        'grid' => [1 => 3, 2 => 4, 3 => 5]],   // board side by the task's HOW HARD setting
 ];

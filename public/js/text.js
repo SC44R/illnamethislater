@@ -6,6 +6,7 @@
 window.PQ = window.PQ || {};
 
 PQ.T = {
+  rotate: { title: 'TURN YOUR PHONE SIDEWAYS', hint: 'If nothing happens, switch off rotation lock.', button: 'GO LANDSCAPE' },
   /* login on the laptop screen */
   title1: 'ILLNAME',
   title2: 'THISLATER',

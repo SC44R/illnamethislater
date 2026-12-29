@@ -72,3 +72,22 @@ PQ.pips = (filled, total = 3) => PQ.h('span', { class: 'pips' },
 
 PQ.stars = (filled, total = 3) => PQ.h('span', { class: 'stars' },
   Array.from({ length: total }, (_, i) => PQ.icon(i < filled ? 'ui/star_full.png' : 'ui/star_empty.png', 'star')));
+
+/* Phones play sideways. While a phone is upright, a "turn your phone" screen covers the game (see css/game.css). */
+PQ.uprightQuery = matchMedia('(orientation: portrait) and (pointer: coarse) and (max-width: 600px)');
+PQ.upright = () => PQ.uprightQuery.matches;
+
+(function () {
+  const h = PQ.h, T = PQ.T.rotate;
+  // Some browsers (Android Chrome) can turn the screen themselves, but only in full screen. iPhones cannot.
+  const canLock = !!(document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock);
+  async function turn() {
+    try {
+      await document.documentElement.requestFullscreen();
+      await screen.orientation.lock('landscape');
+    } catch (e) { /* not allowed here: the player turns the phone by hand */ }
+  }
+  document.body.append(h('div', { id: 'rotate', role: 'alert' },
+    h('div', { class: 'rphone', 'aria-hidden': 'true' }), h('div', { class: 'rtext' }, T.title), h('div', { class: 'rhint' }, T.hint),
+    canLock ? h('button', { type: 'button', class: 'btn ok', onclick: turn }, h('span', { class: 'lbl' }, T.button)) : null));
+})();

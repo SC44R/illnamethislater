@@ -325,16 +325,17 @@ class Sprint2Test extends TestCase
 
     public function test_memory_match_builds_pairs_and_clears_when_all_are_matched(): void
     {
-        [$session, $r] = $this->playable('memory_match', ['size' => 'small']);
+        [$session, $r] = $this->playable('memory_match', ['difficulty' => 2]);
         $config = $r['outcome']['config'];
-        $this->assertSame(6, $config['pairs']);
-        $this->assertCount(12, $config['cards']);
+        $this->assertSame(8, $config['pairs']);
+        $this->assertSame(4, $config['cols']);
+        $this->assertCount(16, $config['cards']);
         $counts = array_count_values(array_column($config['cards'], 'pair'));
         $this->assertSame([2], array_values(array_unique($counts)));
 
         $this->postJson("/sessions/{$session->id}/round", ['result' => 'MISS'])->assertStatus(422)->assertJson(['error' => 'bad_result']);
         $last = null;
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 8; $i++) {
             $last = $this->postJson("/sessions/{$session->id}/round", ['result' => 'MATCH'])->assertOk()->json();
         }
         $this->assertSame('cleared', $last['state']);
@@ -343,16 +344,27 @@ class Sprint2Test extends TestCase
 
     public function test_too_many_wrong_tries_lower_the_memory_match_stars(): void
     {
-        [$session] = $this->playable('memory_match', ['size' => 'small']);
-        for ($i = 0; $i < 13; $i++) {      // 6 pairs + 13 wrong = 19 tries, over the 18 try budget for 2 stars
+        [$session] = $this->playable('memory_match', ['difficulty' => 2]);
+        for ($i = 0; $i < 17; $i++) {      // 8 pairs + 17 wrong = 25 tries, over the 24 try budget for 2 stars
             $this->postJson("/sessions/{$session->id}/round", ['result' => 'MISMATCH'])->assertOk();
         }
         $last = null;
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 8; $i++) {
             $last = $this->postJson("/sessions/{$session->id}/round", ['result' => 'MATCH'])->assertOk()->json();
         }
         $this->assertSame(1, $last['results']['stars']);
-        $this->assertSame(20, $last['results']['xp']);                       // 20 x 1.0 x 1 star
+        $this->assertSame(24, $last['results']['xp']);                       // 20 x 1.2 x 1 star
+    }
+
+    public function test_memory_match_board_follows_the_task_difficulty(): void
+    {
+        foreach ([1 => [3, 4], 2 => [4, 8], 3 => [5, 12]] as $difficulty => [$cols, $pairs]) {
+            [$session, $r] = $this->playable('memory_match', ['difficulty' => $difficulty, 'size' => 'large']);
+            $config = $r['outcome']['config'];
+            $this->assertSame([$cols, $pairs], [$config['cols'], $config['pairs']]);
+            $this->assertCount($pairs * 2, $config['cards']);
+            $this->postJson("/sessions/{$session->id}/abandon")->assertOk();
+        }
     }
 
     public function test_my_own_pairs_are_used_first_and_the_deck_has_a_limit(): void

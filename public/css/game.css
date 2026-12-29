@@ -437,7 +437,9 @@ div.tray { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .mm { display: flex; flex-direction: column; gap: 8px; }
 .mm-stats { display: flex; gap: 10px; align-items: center; font-size: 10px; }
 .mm-msg { margin-left: 12px; opacity: 0; } .mm-msg.show { opacity: 1; } .mm-msg.good { color: #8ee0a8; } .mm-msg.bad { color: #ee9a8a; }
-.mm-grid { position: relative; display: grid; gap: 8px; }
+.mm-grid { position: relative; display: grid; gap: 8px; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); width: 100%; margin: 0 auto;
+  /* narrow the board when needed so that all rows fit on the screen (cards are 4:3) */
+  max-width: max(240px, calc((100vh - 310px) / var(--rows) * 4 / 3 * var(--cols))); }
 .mm-card { position: relative; aspect-ratio: 4 / 3; border: 0; padding: 0; background: none; perspective: 600px; cursor: pointer; font-family: inherit; }
 .mm-back, .mm-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; transition: transform .35s; border: 3px solid var(--gold); }
 .mm-back { background: #3c2878; } .mm-back .mmb { width: 70%; max-height: 90%; image-rendering: pixelated; }
@@ -601,3 +603,36 @@ body:has(.panel.roll, .panel.game) .infobtn { display: none; }   /* never cover 
 .guide-body p { margin: 0 0 8px; } .guide-body ul { margin: 0; padding-left: 18px; } .guide-body li { margin-bottom: 6px; }
 .guide-foot, .guide-end { display: flex; justify-content: space-between; gap: 10px; }
 body:has(.denbar) .infobtn { top: max(10px, env(safe-area-inset-top, 0px)); bottom: auto; }   /* keep clear of the floor slots */
+
+/* ---------------------------------------------------------------- phones: turn sideways */
+#rotate { display: none; position: fixed; inset: 0; z-index: 100; background: #17122e; color: #fff; flex-direction: column;
+  align-items: center; justify-content: center; gap: 22px; padding: 24px; box-sizing: border-box; text-align: center; }
+#rotate .rphone { width: 56px; height: 96px; border: 5px solid var(--gold); border-radius: 10px; animation: turnphone 2s ease-in-out infinite; }
+#rotate .rtext { font-size: 14px; line-height: 1.8; color: var(--gold); }
+#rotate .rhint { font-size: 8px; line-height: 1.9; color: var(--soft); }
+@keyframes turnphone { 0%, 25% { transform: rotate(0); } 65%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) { #rotate { display: flex; } }
+
+/* ---------------------------------------------------------------- short screens (a phone held sideways) */
+@media (max-height: 500px) {
+  #hud { gap: 3px; flex-wrap: nowrap; max-width: calc(100vw - 70px); left: max(6px, env(safe-area-inset-left, 0px)); top: 6px; }
+  .hi { gap: 3px; padding: 2px 4px; white-space: nowrap; }
+  .hi .lbl { display: none; } .hi.who .lbl { display: inline; } .hi .ic-s { width: 16px; height: 16px; }
+  .logout { top: 6px; right: max(6px, env(safe-area-inset-right, 0px)); padding: 2px 6px; } .logout .lbl { display: none; }
+  .spot-label { font-size: calc(7px * var(--inv, 1)); padding: calc(3px * var(--inv, 1)) calc(4px * var(--inv, 1)); margin-top: 4px; }
+  .infobtn { width: 32px; height: 32px; }
+  .panel { max-height: 96vh; max-height: 96dvh; padding: 8px 10px; }
+  .panel.guide > * { flex-shrink: 0; }
+  .game .hudrow { margin-bottom: 4px; }
+
+  /* Memory Match: controls on the left, the board uses the full height on the right */
+  .panel.game.memory_match { width: min(96vw, 820px); display: grid; grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; column-gap: 10px; align-content: start; }
+  .panel.game.memory_match > * { grid-column: 1; min-width: 0; }
+  .panel.game.memory_match > .hudrow { flex-wrap: wrap; row-gap: 4px; gap: 5px; }
+  .panel.game.memory_match > .hudrow .lbl.w { min-width: 0; }
+  .panel.game.memory_match > .bc-area { grid-column: 2; grid-row: 1 / span 5; min-height: 0; }
+  .panel.game.memory_match > .popup { grid-column: auto; }
+  .mm { gap: 4px; } .mm-grid { gap: 4px; }
+  .mm-face { font-size: 8px; padding: 2px; overflow-wrap: anywhere; } .mm-face.long, .mm-grid[style*="--cols:5"] .mm-face { font-size: 7px; }
+  .panel.game.memory_match .mm-grid { max-width: calc((96vh - 56px) / var(--rows) * 4 / 3 * var(--cols)); max-width: calc((96dvh - 56px) / var(--rows) * 4 / 3 * var(--cols)); }
+}
