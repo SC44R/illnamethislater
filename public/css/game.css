@@ -585,3 +585,18 @@ div.tray { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .complication b { color: var(--warn); font-size: 9px; }
 /* the dice scene scrolls instead of squashing its parts (the die used to cover the cards on short screens) */
 .panel.roll > * { flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- help: the (i) button and the guide */
+.infobtn { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); z-index: 34; display: none;
+  width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--gold); background: #3b2a78; color: #fff; font-size: 16px; }
+.infobtn.on { display: block; }
+.infobtn:hover, .infobtn:focus-visible { background: #5a43b0; outline: 2px solid #fff; }
+body:has(.panel.roll, .panel.game) .infobtn { display: none; }   /* never cover a running task */
+.guide-shade { position: fixed; inset: 0; z-index: 35; background: rgba(5, 5, 15, .65); }
+.panel.guide { z-index: 36; width: min(680px, 94vw); display: flex; flex-direction: column; gap: 12px; }
+.guide-tabs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; border-bottom: 3px solid #4a4380; }
+.guide-tabs button { background: none; border: 0; border-bottom: 4px solid transparent; color: var(--soft); padding: 8px 6px; font-size: 8px; }
+.guide-tabs button[aria-selected=true] { color: var(--gold); border-bottom-color: var(--gold); }
+.guide-body { font-size: 9px; line-height: 2; user-select: text; }
+.guide-body p { margin: 0 0 8px; } .guide-body ul { margin: 0; padding-left: 18px; } .guide-body li { margin-bottom: 6px; }
+.guide-foot, .guide-end { display: flex; justify-content: space-between; gap: 10px; }
