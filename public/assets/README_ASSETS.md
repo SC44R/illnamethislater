@@ -1,6 +1,6 @@
 # Placeholder pictures (Sprint 1)
 
-Every picture here is a **placeholder** made by `tools/make_placeholders.py` (pixel style, one file per entry in the
+Every picture here is a **placeholder** (pixel style, one file per entry in the
 *Art Assets* sheet of the project plan). The **room picture is yours**. Everything else should be replaced by final art.
 
 **How to replace a picture:** draw the new one, save it with the **same file name** in the **same folder**, and refresh
