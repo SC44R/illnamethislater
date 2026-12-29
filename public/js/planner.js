@@ -22,8 +22,8 @@ PQ.planner = (function () {
   }
 
   function newDraft() {
-    const d = new Date(S().user.game_date + 'T00:00:00');
-    d.setDate(d.getDate() + 2);
+    const d = new Date(S().user.today + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + 2);
     return { title: '', type: 'practice', size: 'small', difficulty: 1, due_date: d.toISOString().slice(0, 10), cause_id: null, minigame: null };
   }
 
@@ -47,7 +47,7 @@ PQ.planner = (function () {
         PQ.btn('ui/icon_back.png', P.back, () => PQ.room.leavePlanner()),
         h('span', { class: 'ptitle' }, P.title),
         h('span', { class: 'stat-pair' },
-          h('span', { class: 'date', title: P.today }, icon('ui/icon_calendar.png', 'ic-s'), h('span', { class: 'lbl' }, P.today), h('b', {}, st.plan.date.slice(5))),
+          h('span', { class: 'date', title: P.today }, icon('ui/icon_calendar.png', 'ic-s'), h('span', { class: 'lbl' }, P.today), h('b', {}, st.user.today.slice(5))),
           h('span', { class: 'pile', title: PQ.T.hudTip.backlog }, icon('ui/icon_pile.png', 'ic-s'), h('span', { class: 'lbl' }, P.backlog), h('b', {}, st.stats ? st.stats.backlog_penalty : 0)))
       ),
       PQ.say('hint', P.hint),

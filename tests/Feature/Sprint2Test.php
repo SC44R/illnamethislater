@@ -24,6 +24,7 @@ class Sprint2Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-01-10 06:00:00');   // due dates follow the real clock
         $this->seed();
         $this->user = User::create(['name' => 'Tester', 'email' => 'tester@example.com', 'password' => 'secret123']);
         $this->user->forceFill(['game_date' => '2026-01-10'])->save();

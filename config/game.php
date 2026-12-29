@@ -6,6 +6,7 @@
  | the game by editing rows, without changing code.
  */
 return [
+    'timezone' => 'Asia/Dhaka',   // due dates follow the real calendar here
     'dice' => [
         'hard_min' => 2, 'normal_min' => 8, 'easy_min' => 15, 'flow_min' => 20,
         'card_cap' => 8,          // maximum total from cards (cards arrive in Sprint 2)

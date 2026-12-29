@@ -38,6 +38,7 @@ class GameStateService
     public function forUser(User $user): array
     {
         $this->cards->ensureStarterCards($user);   // players made in Sprint 1 get their starter cards here
+        $this->planner->markOverdue($user);   // a real day may have passed since the last visit
         $plan = $this->planner->today($user);
         $active = TaskSession::where('user_id', $user->id)->whereIn('state', ['prep', 'playing'])->latest('id')->first();
         $hasType = (bool) $user->procrastinator_type_id;
@@ -54,6 +55,8 @@ class GameStateService
                 'skill_points' => (int) $user->skill_points,
                 'type_id' => $user->procrastinator_type_id,
                 'game_date' => $this->planner->gameDate($user)->toDateString(),
+                'day' => $this->planner->dayNumber($user),
+                'today' => $this->planner->realDate(),
             ],
             'progress' => $this->progression->info($user),
             'stats' => $stats,

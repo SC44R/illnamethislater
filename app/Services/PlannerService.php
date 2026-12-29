@@ -19,6 +19,28 @@ class PlannerService
         return $user->game_date ? $user->game_date->copy()->startOfDay() : now()->startOfDay();
     }
 
+    /** The real calendar date where the players are. Due dates are judged against this. */
+    public function realDate(): string
+    {
+        return now(config('game.timezone', 'Asia/Dhaka'))->toDateString();
+    }
+
+    /** Day 1 is the day the player signed up; each END DAY adds one. */
+    public function dayNumber(User $user): int
+    {
+        $first = $user->created_at?->copy()->startOfDay();
+        return $first ? max(1, (int) $first->diffInDays($this->gameDate($user), false) + 1) : 1;
+    }
+
+    /** Unfinished tasks whose real due date has passed become overdue. Returns how many changed. */
+    public function markOverdue(User $user): int
+    {
+        return Task::where('user_id', $user->id)
+            ->whereIn('status', ['open', 'pending'])
+            ->whereDate('due_date', '<', $this->realDate())
+            ->update(['status' => 'overdue']);
+    }
+
     /** Today's plan (in game days). It is created with 4 blocks the first time it is needed. */
     public function today(User $user): DayPlan
     {
@@ -51,7 +73,7 @@ class PlannerService
 
     public function createTask(User $user, array $data): Task
     {
-        $overdue = Carbon::parse($data['due_date'])->startOfDay()->lt($this->gameDate($user));
+        $overdue = Carbon::parse($data['due_date'])->toDateString() < $this->realDate();
 
         return Task::create([
             'user_id' => $user->id,
@@ -99,8 +121,8 @@ class PlannerService
     /**
      * End the day:
      *  - scheduled tasks that were not finished become pending
-     *  - the game calendar moves one day forward
-     *  - tasks past their due date become overdue
+     *  - the day counter moves one forward
+     *  - tasks past their real due date become overdue
      */
     public function endDay(User $user): array
     {
@@ -118,10 +140,7 @@ class PlannerService
             $newDate = $this->gameDate($user)->copy()->addDay();
             $user->forceFill(['game_date' => $newDate->toDateString()])->save();
 
-            $newOverdue = Task::where('user_id', $user->id)
-                ->whereIn('status', ['open', 'pending'])
-                ->whereDate('due_date', '<', $newDate->toDateString())
-                ->update(['status' => 'overdue']);
+            $newOverdue = $this->markOverdue($user);
 
             $this->today($user->refresh());   // create the next day's plan
 

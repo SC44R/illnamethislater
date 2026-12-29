@@ -23,6 +23,7 @@ class Sprint1FlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-01-10 06:00:00');   // due dates follow the real clock
         $this->seed();
         $this->user = User::create(['name' => 'Tester', 'email' => 'tester@example.com', 'password' => 'secret123']);
         $this->user->forceFill(['game_date' => '2026-01-10'])->save();
@@ -64,7 +65,7 @@ class Sprint1FlowTest extends TestCase
             ->assertStatus(422)->assertJson(['error' => 'task_already_in_a_block']);
     }
 
-    public function test_end_day_makes_missed_tasks_pending_and_moves_the_calendar(): void
+    public function test_end_day_makes_missed_tasks_pending_and_counts_a_new_day(): void
     {
         $this->user->forceFill(['procrastinator_type_id' => 1])->save();
         $task = $this->makeTask();
@@ -77,7 +78,14 @@ class Sprint1FlowTest extends TestCase
     {
         $this->user->forceFill(['procrastinator_type_id' => 1])->save();
         $task = $this->makeTask(['due_date' => '2026-01-10']);
+        // Skipping game days does not move the deadline
         $this->postJson('/planner/end-day')->assertOk();
+        $this->postJson('/planner/end-day')->assertOk();
+        $this->assertSame('open', $task->refresh()->status);
+        $this->assertSame(3, $this->getJson('/state')->json('user.day'));
+        // The next real day does, without pressing END DAY
+        $this->travelTo('2026-01-11 06:00:00');
+        $this->getJson('/state')->assertOk();
         $this->assertSame('overdue', $task->refresh()->status);
     }
 

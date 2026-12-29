@@ -19,13 +19,13 @@ PQ.T = {
   /* the room */
   spot: { planner: 'PLANNER', bed: 'END DAY', cards: 'CARDS', bestiary: 'BESTIARY', explore: 'GO EXPLORING', shop: 'SHOP AND WORKSHOP', tree: 'SKILL TREE', den: 'DECORATE', phone: 'PHONE', club: 'CLUBS' },
   sleeping: 'SLEEPING...',
-  hud: { focus: 'FOCUS', willpower: 'WILL', calm: 'CALM', drive: 'DRIVE', backlog: 'BACKLOG', xp: 'XP', coins: 'COINS', date: 'DATE', level: 'LV' },
+  hud: { focus: 'FOCUS', willpower: 'WILL', calm: 'CALM', drive: 'DRIVE', backlog: 'BACKLOG', xp: 'XP', coins: 'COINS', date: 'DAY', level: 'LV' },
   hudTip: {
     focus: 'Focus: your health bar during a task. At 0 you lose the task.',
     willpower: 'Willpower', calm: 'Calm', drive: 'Drive: adds to your dice roll.',
-    backlog: 'Backlog: unfinished tasks. Makes dice rolls worse and adds distractions.', xp: 'Experience points: fill the bar to level up.', coins: 'Coins', date: 'Game date',
+    backlog: 'Backlog: unfinished tasks. Makes dice rolls worse and adds distractions.', xp: 'Experience points: fill the bar to level up.', coins: 'Coins', date: 'Days you have played. Due dates follow the real calendar.',
   },
-  endDay: { pending: (n) => n + (n === 1 ? ' TASK' : ' TASKS') + ' MOVED TO BACKLOG', overdue: (n) => n + ' OVERDUE', newDay: (d) => 'NEW DAY ' + d },
+  endDay: { pending: (n) => n + (n === 1 ? ' TASK' : ' TASKS') + ' MOVED TO BACKLOG', overdue: (n) => n + ' OVERDUE', newDay: (d) => 'DAY ' + d },
   recovered: 'UNFINISHED TASK CLOSED',
 
   /* character choice */
@@ -246,7 +246,7 @@ PQ.T = {
       den: { title: 'DECORATE', intro: 'Arrange your room.', points: ['Press a slot, then pick an item.', 'Only placed items give their bonus.'] },
       phone: { title: 'PHONE', intro: 'Study buddies.', points: ['Add a friend by email.', 'Send a cheer to give them +2 on one roll.'] },
       club: { title: 'CLUBS', intro: 'Short practice runs of the minigames.', points: ['A run uses one free block.', 'Medals give skill points. The room unlocks as you level up.'] },
-      bed: { title: 'END DAY', intro: 'Sleep to start the next game day.', points: ['Unfinished tasks move to the backlog.', 'Press the bed again when you are ready to sleep.'] },
+      bed: { title: 'END DAY', intro: 'Sleep to start the next game day.', points: ['Unfinished tasks move to the backlog.', 'Due dates follow the real calendar, so ending a day does not change them.', 'Press the bed again when you are ready to sleep.'] },
     },
   },
   kind: { card: 'CARD', gear: 'GEAR', den: 'DEN ITEM' },

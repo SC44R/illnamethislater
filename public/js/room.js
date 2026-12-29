@@ -67,7 +67,7 @@ PQ.room = (function () {
       item('stats/stat_calm.png', 'calm', s.stats.calm), item('stats/stat_drive.png', 'drive', s.stats.drive),
       item('ui/icon_pile.png', 'backlog', s.stats.backlog_penalty),
       item('ui/icon_xp.png', 'xp', s.progress ? (s.progress.at_cap ? 'MAX' : s.progress.xp_in_level + '/' + s.progress.xp_needed) : s.user.xp),
-      item('ui/icon_coin.png', 'coins', s.user.coins), item('ui/icon_calendar.png', 'date', s.user.game_date.slice(5)));
+      item('ui/icon_coin.png', 'coins', s.user.coins), item('ui/icon_calendar.png', 'date', s.user.day));
     updatePile();
   }
 
@@ -153,7 +153,7 @@ PQ.room = (function () {
     night.remove();
     if (r.ok) {
       const E = PQ.T.endDay;
-      PQ.toast('ui/icon_calendar.png', E.newDay(R.state.user.game_date.slice(5)));
+      PQ.toast('ui/icon_calendar.png', E.newDay(R.state.user.day));
       if (r.data.new_pending) PQ.toast('ui/icon_pile.png', E.pending(r.data.new_pending));
       if (r.data.new_overdue) PQ.toast('ui/icon_warn.png', E.overdue(r.data.new_overdue));
     } else PQ.fail(r);
