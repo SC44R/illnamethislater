@@ -600,3 +600,4 @@ body:has(.panel.roll, .panel.game) .infobtn { display: none; }   /* never cover 
 .guide-body { font-size: 9px; line-height: 2; user-select: text; }
 .guide-body p { margin: 0 0 8px; } .guide-body ul { margin: 0; padding-left: 18px; } .guide-body li { margin-bottom: 6px; }
 .guide-foot, .guide-end { display: flex; justify-content: space-between; gap: 10px; }
+body:has(.denbar) .infobtn { top: max(10px, env(safe-area-inset-top, 0px)); bottom: auto; }   /* keep clear of the floor slots */

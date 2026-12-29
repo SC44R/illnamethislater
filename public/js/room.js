@@ -27,9 +27,20 @@ PQ.room = (function () {
     cam.style.transitionDuration = instant ? '0s' : (seconds || 2.2) + 's';
     // Keep the picture covering the screen: never slide it far enough to show empty edges.
     const tx = Math.min(0, Math.max(vw - W * S, vw / 2 - x * S)), ty = Math.min(0, Math.max(vh - H * S, vh / 2 - y * S));
-    cam.style.transform = `translate(${tx}px,${ty}px) scale(${S})`;
+    // The full room view rests on the floor: a wide window crops the ceiling, never the decorations.
+    const top0 = zoom === 1 ? Math.min(0, vh - H * S) : ty;
+    cam.style.transform = `translate(${tx}px,${top0}px) scale(${S})`;
     cam.style.setProperty('--inv', String(1 / S));           // lets labels in the room keep a readable size on screen
     cur = { x, y, z: zoom };
+    if (zoom === 1) keepSpotsVisible(-top0 / S, (vh - top0) / S, S);
+  }
+
+  /** Wide windows crop the top and bottom of the room. Move a button (and its label) back inside when that would cut it off. */
+  function keepSpotsVisible(top, bottom, S) {
+    for (const el of spots.children) {
+      const y = Number(el.dataset.y);
+      el.style.top = Math.max(top + 24 + 56 / S, Math.min(y, bottom - 32 - 32 / S)) + 'px';
+    }
   }
   R.go = go;
   function layout() { R.mode === 'login' ? go(SCREEN.x, SCREEN.y, loginZoom(), 0, true) : go(cur.x, cur.y, cur.z, 0, true); }
@@ -85,7 +96,7 @@ PQ.room = (function () {
     { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop, 'shop') },
   ];
   SPOTS.forEach((s) => {
-    spots.append(h('button', { class: 'spot', 'data-key': s.key, style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
+    spots.append(h('button', { class: 'spot', 'data-key': s.key, 'data-y': s.y, style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
   });
 
   R.hideRoomUI = function () { spots.classList.remove('on'); hud.classList.remove('on'); out.classList.remove('on'); };
