@@ -46,6 +46,7 @@ class GameStateService
         return [
             'auth' => true,
             'user' => [
+                'id' => $user->id,
                 'name' => $user->name,
                 'level' => (int) $user->level,
                 'xp' => (int) $user->xp,

@@ -64,6 +64,7 @@
   <script src="{{ asset('js/club.js') }}"></script>
   <script src="{{ asset('js/planner.js') }}"></script>
   <script src="{{ asset('js/session.js') }}"></script>
+  <script src="{{ asset('js/guide.js') }}"></script>
   <script src="{{ asset('js/room.js') }}"></script>
   <script>PQ.room.boot();</script>
 </body>

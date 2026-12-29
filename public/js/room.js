@@ -76,13 +76,13 @@ PQ.room = (function () {
     { key: 'laptop', x: 291, y: 318, icon: 'ui/hotspot_laptop.png', label: PQ.T.spot.planner, action: openPlanner },
     { key: 'bed', x: 700, y: 440, icon: 'ui/hotspot_bed.png', label: PQ.T.spot.bed, action: endDay },
     { key: 'cards', x: 470, y: 458, icon: 'ui/hotspot_cards.png', label: PQ.T.spot.cards, action: openCards },
-    { key: 'bestiary', x: 528, y: 290, icon: 'ui/hotspot_bestiary.png', label: PQ.T.spot.bestiary, action: () => openPanel(528, 300, 2.6, PQ.bestiary) },
-    { key: 'explore', x: 800, y: 240, icon: 'ui/hotspot_explore.png', label: PQ.T.spot.explore, action: () => openPanel(800, 250, 2.0, PQ.explore) },
-    { key: 'tree', x: 640, y: 150, icon: 'ui/hotspot_tree.png', label: PQ.T.spot.tree, action: () => openPanel(640, 170, 2.2, PQ.tree) },
+    { key: 'bestiary', x: 528, y: 290, icon: 'ui/hotspot_bestiary.png', label: PQ.T.spot.bestiary, action: () => openPanel(528, 300, 2.6, PQ.bestiary, 'bestiary') },
+    { key: 'explore', x: 800, y: 240, icon: 'ui/hotspot_explore.png', label: PQ.T.spot.explore, action: () => openPanel(800, 250, 2.0, PQ.explore, 'explore') },
+    { key: 'tree', x: 640, y: 150, icon: 'ui/hotspot_tree.png', label: PQ.T.spot.tree, action: () => openPanel(640, 170, 2.2, PQ.tree, 'tree') },
     { key: 'den', x: 890, y: 560, icon: 'ui/hotspot_den.png', label: PQ.T.spot.den, action: openDen },
-    { key: 'phone', x: 420, y: 395, icon: 'ui/hotspot_phone.png', label: PQ.T.spot.phone, action: () => openPanel(420, 400, 2.4, PQ.phone) },
-    { key: 'club', x: 935, y: 300, icon: 'ui/hotspot_club.png', label: PQ.T.spot.club, action: () => openPanel(830, 320, 1.6, PQ.club) },
-    { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop) },
+    { key: 'phone', x: 420, y: 395, icon: 'ui/hotspot_phone.png', label: PQ.T.spot.phone, action: () => openPanel(420, 400, 2.4, PQ.phone, 'phone') },
+    { key: 'club', x: 935, y: 300, icon: 'ui/hotspot_club.png', label: PQ.T.spot.club, action: () => openPanel(830, 320, 1.6, PQ.club, 'club') },
+    { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop, 'shop') },
   ];
   SPOTS.forEach((s) => {
     spots.append(h('button', { class: 'spot', 'data-key': s.key, style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
@@ -92,6 +92,7 @@ PQ.room = (function () {
 
   R.showRoom = function () {
     R.mode = 'room';
+    PQ.guide.at(null);
     go(W / 2, H / 2, 1, 1.2);
     setTimeout(() => { if (R.mode === 'room') { spots.classList.add('on'); hud.classList.add('on'); out.classList.add('on'); } }, 1200);
     updateHud();
@@ -100,21 +101,21 @@ PQ.room = (function () {
   function openPlanner() {
     R.hideRoomUI(); R.mode = 'zoom';
     go(291, 365, 3.0, 1.1);
-    setTimeout(() => PQ.planner.open(), 950);
+    setTimeout(() => { PQ.planner.open(); PQ.guide.visit('planner'); }, 950);
   }
   R.leavePlanner = function () { PQ.planner.close(); R.showRoom(); };
 
   function openCards() {
     R.hideRoomUI(); R.mode = 'zoom';
     go(470, 440, 2.4, 1.1);
-    setTimeout(() => PQ.cards.open(), 950);
+    setTimeout(() => { PQ.cards.open(); PQ.guide.visit('cards'); }, 950);
   }
   R.leaveCards = function () { PQ.cards.close(); R.showRoom(); };
 
-  function openPanel(x, y, zoom, mod) {
+  function openPanel(x, y, zoom, mod, key) {
     R.hideRoomUI(); R.mode = 'zoom';
     go(x, y, zoom, 1.1);
-    setTimeout(() => mod.open(), 950);
+    setTimeout(() => { mod.open(); PQ.guide.visit(key); }, 950);
   }
   R.leavePanel = function () { PQ.bestiary.close(); PQ.explore.close(); PQ.shop.close(); PQ.tree.close(); PQ.den.close(); PQ.phone.close(); PQ.club.close(); R.showRoom(); };
 
@@ -122,9 +123,11 @@ PQ.room = (function () {
     R.hideRoomUI(); R.mode = 'zoom';
     go(W / 2, H / 2, 1, 0.6);
     PQ.den.open();
+    PQ.guide.visit('den');
   }
 
   async function endDay() {
+    if (PQ.guide.visit('bed')) { PQ.guide.at(null); return; }     // first time: explain, do not sleep yet
     R.hideRoomUI(); R.mode = 'zoom';
     go(700, 440, 2.2, 1.0);
     await PQ.sleep(900);
@@ -172,6 +175,7 @@ PQ.room = (function () {
 
   async function afterLogin() {
     await R.refresh();
+    await new Promise((done) => PQ.guide.welcome(done));      // the tutorial, on first login only
     if (!R.state.user.type_id) { R.mode = 'room'; go(W / 2, H / 2, 1, 1.2); characterSelect(); return; }
     // A session left open (for example the page was closed in the middle of a task) is closed first.
     if (R.state.active_session_id) {

@@ -222,6 +222,33 @@ PQ.T = {
   },
   /* Sprint 3: Bestiary, exploring, gear, shop, workshop */
   logout: 'LOG OUT',
+  /* help: tutorial, first-visit notes and the (i) button */
+  guide: {
+    open: 'Help', title: 'HOW TO PLAY', prev: 'BACK', next: 'NEXT', skip: 'SKIP', done: 'GOT IT', full: 'FULL GUIDE',
+    placesTab: 'PLACES', placesIntro: 'Everything you can press in the room.',
+    pages: [
+      { tab: 'WHY', intro: 'Putting things off usually has a reason: the task feels too big, boring or scary, or something more fun is nearby. This game helps you practise noticing that reason and answering it.',
+        points: ['Small blocks turn a vague pile of work into one next step.', 'Naming why you delay helps you choose a technique that fits.', 'Cards are real study techniques you can use away from the game.', 'Dismissing distractions is practice at returning to your task.', 'Winning marks a task done in the game only. The real work is still yours, so go and start it.'] },
+      { tab: 'A DAY', intro: 'One game day goes like this.',
+        points: ['Open the PLANNER and add the things you need to do.', 'Put a task in a time block and press START.', 'Roll the die, then play the minigame.', 'Use free blocks to explore or practise.', 'Press the bed to END DAY. Tasks you did not finish move to the backlog.'] },
+      { tab: 'PLAYING', intro: 'Each task is a die roll and then a short game.',
+        points: ['The roll decides how hard the start is, from a slip to being in the flow.', 'Play cards before rolling to improve your odds.', 'Focus is your health. At 0 the task fails.', 'When a distraction pops up, follow its instruction quickly to keep your Focus.'] },
+      { tab: 'GROWING', intro: 'Finishing tasks makes your character stronger.',
+        points: ['XP raises your level and gives skill points for the SKILL TREE.', 'Coins buy things in the SHOP.', 'A big backlog worsens your rolls, so clear old tasks early.', 'A bad roll or a bad day is normal. Try again tomorrow.'] },
+    ],
+    places: {
+      planner: { title: 'PLANNER', intro: 'Plan your day and start tasks.', points: ['NEW TASK: give it a title, size, difficulty, due date and why you put it off.', 'Switch a block between TASK and FREE.', 'Pick a task for a block, then press START.'] },
+      cards: { title: 'CARDS', intro: 'Your study techniques.', points: ['Put cards in your hand to play them before a roll.', 'You learn how well a card fits a reason by playing it.', 'Add your own memory pairs for Memory Match.'] },
+      bestiary: { title: 'BESTIARY', intro: 'A record of the distractions you have met.', points: ['Beat a distraction once to unlock its entry.', 'Each entry has a tip for real life.'] },
+      explore: { title: 'GO EXPLORING', intro: 'Spend a free block to look for rewards.', points: ['Pick a place to find cards, gear or room items.', 'More places open as you level up.'] },
+      shop: { title: 'SHOP AND WORKSHOP', intro: 'Buy and improve your things.', points: ['The shop changes every game day.', 'Equip gear for bonuses.', 'Use spare copies in the workshop.'] },
+      tree: { title: 'SKILL TREE', intro: 'Make your cards stronger.', points: ['Spend skill points to level up cards.', 'Play Starting, Sustaining and Recovering cards in that order for a chain bonus.'] },
+      den: { title: 'DECORATE', intro: 'Arrange your room.', points: ['Press a slot, then pick an item.', 'Only placed items give their bonus.'] },
+      phone: { title: 'PHONE', intro: 'Study buddies.', points: ['Add a friend by email.', 'Send a cheer to give them +2 on one roll.'] },
+      club: { title: 'CLUBS', intro: 'Short practice runs of the minigames.', points: ['A run uses one free block.', 'Medals give skill points. The room unlocks as you level up.'] },
+      bed: { title: 'END DAY', intro: 'Sleep to start the next game day.', points: ['Unfinished tasks move to the backlog.', 'Press the bed again when you are ready to sleep.'] },
+    },
+  },
   kind: { card: 'CARD', gear: 'GEAR', den: 'DEN ITEM' },
   lucky: {
     flow: 'LUCKY BREAK: tasks get cancelled and friends help out sometimes, but luck is not a plan. Start early next time.',
