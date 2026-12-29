@@ -30,6 +30,15 @@ PQ.room = (function () {
     cam.style.transform = `translate(${tx}px,${ty}px) scale(${S})`;
     cam.style.setProperty('--inv', String(1 / S));           // lets labels in the room keep a readable size on screen
     cur = { x, y, z: zoom };
+    if (zoom === 1) keepSpotsVisible(-ty / S, (vh - ty) / S, S);
+  }
+
+  /** Wide windows crop the top and bottom of the room. Move a button (and its label) back inside when that would cut it off. */
+  function keepSpotsVisible(top, bottom, S) {
+    for (const el of spots.children) {
+      const y = Number(el.dataset.y);
+      el.style.top = Math.max(top + 24 + 8 / S, Math.min(y, bottom - 32 - 32 / S)) + 'px';
+    }
   }
   R.go = go;
   function layout() { R.mode === 'login' ? go(SCREEN.x, SCREEN.y, loginZoom(), 0, true) : go(cur.x, cur.y, cur.z, 0, true); }
@@ -85,7 +94,7 @@ PQ.room = (function () {
     { key: 'shop', x: 200, y: 500, icon: 'ui/hotspot_shop.png', label: PQ.T.spot.shop, action: () => openPanel(200, 500, 2.4, PQ.shop, 'shop') },
   ];
   SPOTS.forEach((s) => {
-    spots.append(h('button', { class: 'spot', 'data-key': s.key, style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
+    spots.append(h('button', { class: 'spot', 'data-key': s.key, 'data-y': s.y, style: `left:${s.x}px;top:${s.y}px`, 'aria-label': s.label, onclick: s.action }, icon(s.icon), h('span', { class: 'spot-label' }, s.label)));
   });
 
   R.hideRoomUI = function () { spots.classList.remove('on'); hud.classList.remove('on'); out.classList.remove('on'); };
